@@ -1,0 +1,2371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>更新日志 - 自动记账旗舰版</title>
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<style>
+/* ========== 字号变量（与原系统一致） ========== */
+:root {
+    --font-base: 14px;
+    --primary: #ec4141;
+    --primary-hover: #d62e2e;
+    --secondary: #3b82f6;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #06b6d4;
+    
+    --bg-primary: #f5f5f5;
+    --bg-card: #ffffff;
+    --bg-hover: #f8f8f8;
+    --bg-input: #f4f4f4;
+    
+    --text-primary: #333333;
+    --text-secondary: #666666;
+    --text-tertiary: #999999;
+    --text-link: #3b82f6;
+    
+    --border-color: #e5e5e5;
+    --border-light: #eeeeee;
+    
+    --shadow-sm: 0 2px 4px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+    
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    
+    --transition: all 0.25s ease;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    min-height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    padding-bottom: 60px;
+    font-size: var(--font-base);
+}
+
+/* ========== 头部导航（包含返回按钮） ========== */
+.header {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    padding: 16px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+}
+
+.header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.back-btn {
+    position: absolute;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    font-size: var(--font-base);
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+}
+
+.back-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: rgba(236, 65, 65, 0.04);
+}
+
+.header h1 {
+    text-align: center;
+    font-size: calc(var(--font-base) + 6px);
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header h1 i {
+    color: var(--primary);
+    font-size: calc(var(--font-base) + 8px);
+}
+
+/* ========== 字号调节器（通过齿轮展开） ========== */
+#fontSizePanel {
+    position: fixed;
+    right: 16px;
+    top: 80px;
+    z-index: 151;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    box-shadow: var(--shadow-md);
+    min-width: 140px;
+}
+
+#fontSizePanel label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#fontSizePanel input[type="range"] {
+    width: 100%;
+    cursor: pointer;
+}
+
+#fontSizePanel .font-value {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    text-align: center;
+}
+
+#settingsToggle {
+    position: fixed;
+    right: 16px;
+    top: 80px;
+    z-index: 151;
+    width: 36px;
+    height: 36px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-tertiary);
+    transition: var(--transition);
+    box-shadow: var(--shadow-sm);
+}
+
+#settingsToggle:hover {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    transform: rotate(30deg);
+}
+
+/* ========== 主容器 ========== */
+.container {
+    max-width: 1000px;
+    margin: 24px auto;
+    padding: 0 16px;
+}
+
+/* ========== 控制栏 ========== */
+.control-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.search-box {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+    max-width: 400px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 10px 14px 10px 36px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: var(--font-base);
+    background: var(--bg-card);
+    transition: var(--transition);
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(236, 65, 65, 0.1);
+}
+
+.search-box i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-tertiary);
+}
+
+.filter-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tag {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: calc(var(--font-base) - 1px);
+    cursor: pointer;
+    transition: var(--transition);
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+}
+
+.tag:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.tag.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+/* ========== 统计卡片 ========== */
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: var(--transition);
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.stat-icon.feature { background: rgba(59, 130, 246, 0.1); color: var(--secondary); }
+.stat-icon.update { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+.stat-icon.fix { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+.stat-icon.doc { background: rgba(236, 65, 65, 0.1); color: var(--primary); }
+
+.stat-info h4 {
+    font-size: calc(var(--font-base) + 2px);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.stat-info p {
+    font-size: calc(var(--font-base) - 1px);
+    color: var(--text-secondary);
+}
+
+/* ========== 日志列表 ========== */
+.log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* ========== 日志条目（手风琴样式） ========== */
+.log-item {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-light);
+    overflow: hidden;
+    transition: var(--transition);
+    position: relative;
+}
+
+.log-item:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-color);
+}
+
+.log-item.expanded {
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary);
+}
+
+.log-item.editing {
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.log-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: var(--transition);
+    user-select: none;
+    position: relative;
+}
+
+.log-header:hover {
+    background: var(--bg-hover);
+}
+
+.log-item.expanded .log-header {
+    background: rgba(236, 65, 65, 0.02);
+}
+
+.log-badge {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: calc(var(--font-base) - 2px);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+}
+
+.badge-feature { background: rgba(59, 130, 246, 0.1); color: var(--secondary); }
+.badge-update { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+.badge-fix { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+.badge-optimize { background: rgba(6, 182, 212, 0.1); color: var(--info); }
+
+.log-title-wrap {
+    flex: 1;
+    min-width: 0;
+}
+
+.log-title {
+    font-size: calc(var(--font-base) + 2px);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.log-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: calc(var(--font-base) - 2px);
+    color: var(--text-tertiary);
+    flex-wrap: wrap;
+}
+
+.log-meta span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.log-actions {
+    display: flex;
+    gap: 8px;
+    opacity: 0;
+    transition: var(--transition);
+}
+
+.log-item:hover .log-actions {
+    opacity: 1;
+}
+
+.action-btn {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-tertiary);
+    transition: var(--transition);
+}
+
+.action-btn:hover {
+    background: var(--bg-hover);
+    color: var(--primary);
+}
+
+.action-btn.delete:hover {
+    color: var(--danger);
+    background: rgba(239, 68, 68, 0.1);
+}
+
+.log-toggle {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-tertiary);
+    transition: var(--transition);
+    flex-shrink: 0;
+}
+
+.log-item.expanded .log-toggle {
+    transform: rotate(180deg);
+    color: var(--primary);
+}
+
+/* ========== 日志内容（可展开部分） ========== */
+.log-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+}
+
+.log-item.expanded .log-content {
+    max-height: 2000px;
+    padding: 0 20px 20px;
+}
+
+.log-section {
+    margin-bottom: 20px;
+}
+
+.log-section:last-child {
+    margin-bottom: 0;
+}
+
+.log-section h4 {
+    font-size: calc(var(--font-base) + 1px);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.log-section h4 i {
+    color: var(--primary);
+}
+
+.log-desc {
+    font-size: var(--font-base);
+    color: var(--text-secondary);
+    line-height: 1.8;
+    margin-bottom: 16px;
+}
+
+/* 功能用法步骤 */
+.usage-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.step {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px;
+    background: var(--bg-hover);
+    border-radius: var(--radius-md);
+    border-left: 3px solid var(--primary);
+}
+
+.step-num {
+    width: 28px;
+    height: 28px;
+    background: var(--primary);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(var(--font-base) - 1px);
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.step-content {
+    flex: 1;
+}
+
+.step-content h5 {
+    font-size: var(--font-base);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.step-content p {
+    font-size: calc(var(--font-base) - 1px);
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+/* 提示框 */
+.tip-box {
+    background: rgba(16, 185, 129, 0.05);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    margin-top: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.tip-box i {
+    color: var(--success);
+    margin-top: 2px;
+}
+
+.tip-box p {
+    font-size: calc(var(--font-base) - 1px);
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+/* 重要提示框 - 红色高亮 */
+.important-box {
+    background: rgba(239, 68, 68, 0.05);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    margin: 12px 0;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.important-box i {
+    color: var(--danger);
+    margin-top: 2px;
+}
+
+.important-box p, .important-box div {
+    font-size: calc(var(--font-base) - 1px);
+    color: var(--text-primary);
+    margin: 0;
+    line-height: 1.6;
+}
+
+.highlight-red {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+/* 截图/图示占位 */
+.demo-img {
+    width: 100%;
+    max-width: 600px;
+    height: 200px;
+    background: var(--bg-hover);
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-tertiary);
+    margin: 12px 0;
+    gap: 8px;
+}
+
+.demo-img i {
+    font-size: 32px;
+}
+
+/* 变更列表 */
+.change-list {
+    list-style: none;
+    padding: 0;
+}
+
+.change-list li {
+    padding: 8px 0;
+    padding-left: 24px;
+    position: relative;
+    font-size: var(--font-base);
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border-light);
+}
+
+.change-list li:last-child {
+    border-bottom: none;
+}
+
+.change-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 14px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--primary);
+}
+
+.change-list li.add::before { background: var(--success); }
+.change-list li.fix::before { background: var(--warning); }
+.change-list li.remove::before { background: var(--danger); }
+
+/* 标签组 */
+.tag-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+.chip {
+    padding: 4px 10px;
+    background: var(--bg-hover);
+    border-radius: 4px;
+    font-size: calc(var(--font-base) - 2px);
+    color: var(--text-secondary);
+}
+
+/* ========== 快速导航 ========== */
+.quick-nav {
+    position: fixed;
+    right: 16px;
+    bottom: 80px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    box-shadow: var(--shadow-lg);
+    z-index: 100;
+    max-width: 200px;
+}
+
+.quick-nav h4 {
+    font-size: calc(var(--font-base) - 1px);
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.quick-nav-list {
+    list-style: none;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.quick-nav-list li {
+    padding: 6px 0;
+    font-size: calc(var(--font-base) - 1px);
+}
+
+.quick-nav-list a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: var(--transition);
+}
+
+.quick-nav-list a:hover {
+    color: var(--primary);
+}
+
+.quick-nav-list a::before {
+    content: '•';
+    color: var(--primary);
+    font-weight: bold;
+}
+
+/* 展开/收起全部按钮 */
+.action-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 8px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    font-size: calc(var(--font-base) - 1px);
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.btn-primary:hover {
+    background: var(--primary-hover);
+    color: white;
+}
+
+.btn-secondary {
+    background: var(--secondary);
+    color: white;
+    border-color: var(--secondary);
+}
+
+.btn-secondary:hover {
+    background: #2563eb;
+    color: white;
+}
+
+.btn-success {
+    background: var(--success);
+    color: white;
+    border-color: var(--success);
+}
+
+.btn-success:hover {
+    background: #059669;
+    color: white;
+}
+
+.btn-warning {
+    background: var(--warning);
+    color: white;
+    border-color: var(--warning);
+}
+
+.btn-warning:hover {
+    background: #d97706;
+    color: white;
+}
+
+/* ========== 编辑表单样式 ========== */
+.edit-form {
+    padding: 20px;
+    background: var(--bg-hover);
+    border-radius: var(--radius-md);
+    margin-bottom: 16px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-size: calc(var(--font-base) - 1px);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: var(--font-base);
+    font-family: inherit;
+    background: var(--bg-card);
+    transition: var(--transition);
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.steps-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.step-editor {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px;
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+}
+
+.step-editor .step-num {
+    background: var(--secondary);
+}
+
+.step-editor .form-group {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.step-editor .btn-danger {
+    margin-top: 24px;
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: white;
+    border-color: var(--danger);
+}
+
+.btn-danger:hover {
+    background: #dc2626;
+    color: white;
+}
+
+.btn-small {
+    padding: 6px 12px;
+    font-size: calc(var(--font-base) - 2px);
+}
+
+/* ========== 空状态 ========== */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-tertiary);
+}
+
+.empty-state i {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+.empty-state p {
+    font-size: calc(var(--font-base) + 2px);
+}
+
+/* ========== 响应式 ========== */
+@media (max-width: 768px) {
+    .header-content {
+        padding: 0 12px;
+    }
+    
+    .back-btn {
+        position: static;
+        margin-right: auto;
+    }
+    
+    .header h1 {
+        font-size: calc(var(--font-base) + 4px);
+    }
+    
+    .quick-nav {
+        display: none;
+    }
+    
+    .stats-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .log-actions {
+        opacity: 1;
+    }
+    
+    .action-bar {
+        justify-content: center;
+    }
+}
+
+/* ========== 动画 ========== */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.log-item {
+    animation: fadeIn 0.3s ease;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-hover);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-tertiary);
+}
+
+/* 模态框 */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.modal {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    max-width: 900px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+}
+
+.modal-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h2 {
+    font-size: calc(var(--font-base) + 4px);
+    color: var(--text-primary);
+}
+
+.modal-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-tertiary);
+    transition: var(--transition);
+}
+
+.modal-close:hover {
+    background: var(--bg-hover);
+    color: var(--danger);
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.modal-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+/* 导入文本域 */
+.import-textarea {
+    width: 100%;
+    min-height: 300px;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    background: var(--bg-input);
+    resize: vertical;
+}
+
+/* 数据联动表格 */
+.linkage-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: calc(var(--font-base) - 1px);
+}
+
+.linkage-table th,
+.linkage-table td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.linkage-table th {
+    background: var(--bg-hover);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.linkage-table td {
+    color: var(--text-secondary);
+}
+
+/* 快捷键标签 */
+kbd {
+    background: var(--bg-hover);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: monospace;
+    font-size: 12px;
+    color: var(--text-primary);
+}
+
+/* 功能特性网格 */
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.feature-item {
+    padding: 12px;
+    background: var(--bg-hover);
+    border-radius: var(--radius-md);
+    border-left: 3px solid var(--primary);
+}
+
+.feature-item h6 {
+    font-size: var(--font-base);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.feature-item p {
+    font-size: calc(var(--font-base) - 1px);
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+/* 修复按钮 */
+.fix-btn {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    padding: 10px 16px;
+    background: var(--warning);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: var(--font-base);
+    box-shadow: var(--shadow-md);
+    z-index: 200;
+    display: none;
+}
+
+.fix-btn.show {
+    display: block;
+}
+</style>
+</head>
+<body>
+
+<!-- 头部导航 -->
+<div class="header">
+    <div class="header-content">
+        <a href="index.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i> 返回主页面
+        </a>
+        <h1>
+            <i class="fas fa-clipboard-list"></i>
+            更新日志 & 功能指南
+        </h1>
+    </div>
+</div>
+
+<!-- 字号调节 -->
+<button id="settingsToggle" title="设置字号">
+    <i class="fas fa-cog"></i>
+</button>
+
+<div id="fontSizePanel">
+    <label><i class="fas fa-font"></i> 字号调节</label>
+    <input type="range" id="fontSizeSlider" min="12" max="18" value="14" step="1">
+    <div class="font-value" id="fontSizeValue">14px</div>
+</div>
+
+<!-- 主容器 -->
+<div class="container">
+    
+    <!-- 统计卡片 -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-icon feature">
+                <i class="fas fa-star"></i>
+            </div>
+            <div class="stat-info">
+                <h4 id="stat-feature">0</h4>
+                <p>新增功能</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon update">
+                <i class="fas fa-arrow-up"></i>
+            </div>
+            <div class="stat-info">
+                <h4 id="stat-update">0</h4>
+                <p>功能更新</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon fix">
+                <i class="fas fa-wrench"></i>
+            </div>
+            <div class="stat-info">
+                <h4 id="stat-fix">0</h4>
+                <p>问题修复</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon doc">
+                <i class="fas fa-book"></i>
+            </div>
+            <div class="stat-info">
+                <h4 id="stat-total">0</h4>
+                <p>日志总数</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 控制栏 -->
+    <div class="control-bar">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="搜索功能、关键词...">
+        </div>
+        <div class="filter-tags">
+            <span class="tag active" data-filter="all">全部</span>
+            <span class="tag" data-filter="feature">新增功能</span>
+            <span class="tag" data-filter="update">功能更新</span>
+            <span class="tag" data-filter="fix">问题修复</span>
+            <span class="tag" data-filter="optimize">优化调整</span>
+        </div>
+    </div>
+
+    <!-- 操作栏 -->
+    <div class="action-bar">
+        <button class="btn btn-success" onclick="openAddModal()">
+            <i class="fas fa-plus"></i> 新增日志
+        </button>
+        <button class="btn btn-secondary" onclick="openImportModal()">
+            <i class="fas fa-file-import"></i> 导入数据
+        </button>
+        <button class="btn btn-warning" onclick="exportData()">
+            <i class="fas fa-file-export"></i> 导出备份
+        </button>
+        <button class="btn" onclick="expandAll()">
+            <i class="fas fa-expand-alt"></i> 展开全部
+        </button>
+        <button class="btn" onclick="collapseAll()">
+            <i class="fas fa-compress-alt"></i> 收起全部
+        </button>
+        <button class="btn btn-primary" onclick="forceResetData()">
+            <i class="fas fa-sync"></i> 重置默认数据
+        </button>
+    </div>
+
+    <!-- 日志列表 -->
+    <div class="log-list" id="logList">
+        <!-- 动态生成 -->
+    </div>
+
+    <!-- 空状态（搜索无结果时显示） -->
+    <div class="empty-state" id="emptyState" style="display: none;">
+        <i class="fas fa-search"></i>
+        <p>未找到匹配的日志</p>
+    </div>
+
+</div>
+
+<!-- 快速导航 -->
+<div class="quick-nav" id="quickNav">
+    <h4>快速导航</h4>
+    <ul class="quick-nav-list" id="quickNavList">
+        <!-- 动态生成 -->
+    </ul>
+</div>
+
+<!-- 新增/编辑模态框 -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="modalTitle">新增更新日志</h2>
+            <button class="modal-close" onclick="closeModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form id="logForm" class="edit-form">
+                <input type="hidden" id="editId">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>类型 <span style="color: var(--danger)">*</span></label>
+                        <select id="logType" required>
+                            <option value="feature">新增功能</option>
+                            <option value="update">功能更新</option>
+                            <option value="fix">问题修复</option>
+                            <option value="optimize">优化调整</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>标题 <span style="color: var(--danger)">*</span></label>
+                        <input type="text" id="logTitle" placeholder="例如：智能记账功能" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>日期 <span style="color: var(--danger)">*</span></label>
+                        <input type="date" id="logDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>版本号</label>
+                        <input type="text" id="logVersion" placeholder="例如：v2.1.0">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>作者</label>
+                        <input type="text" id="logAuthor" placeholder="例如：产品经理">
+                    </div>
+                    <div class="form-group">
+                        <label>图标类名 (FontAwesome)</label>
+                        <input type="text" id="logIcon" placeholder="例如：fa-star" value="fa-star">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>功能说明</label>
+                    <textarea id="logDesc" placeholder="详细描述这个功能的作用和价值..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>使用步骤</label>
+                    <div id="stepsContainer" class="steps-editor">
+                        <!-- 动态生成步骤 -->
+                    </div>
+                    <button type="button" class="btn btn-small btn-secondary" onclick="addStep()" style="margin-top: 8px;">
+                        <i class="fas fa-plus"></i> 添加步骤
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label>变更列表 (每行一条，前缀add/fix/remove)</label>
+                    <textarea id="logChanges" placeholder="add 新增了什么功能&#10;fix 修复了什么问题&#10;remove 移除了什么" rows="4"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>提示信息</label>
+                    <textarea id="logTip" placeholder="给用户的使用提示或注意事项..."></textarea>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" onclick="saveLog()">
+                <i class="fas fa-save"></i> 保存
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 导入模态框 -->
+<div class="modal-overlay" id="importModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>导入数据</h2>
+            <button class="modal-close" onclick="closeImportModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>粘贴JSON数据 或 选择备份文件</label>
+                <textarea id="importData" class="import-textarea" placeholder='[{"id": 1, "type": "feature", "title": "...", ...}]'></textarea>
+            </div>
+            <div class="form-group">
+                <label>或选择文件</label>
+                <input type="file" id="importFile" accept=".json" onchange="handleFileSelect(event)">
+            </div>
+            <div class="tip-box" style="background: rgba(239, 68, 68, 0.05); border-color: rgba(239, 68, 68, 0.2);">
+                <i class="fas fa-exclamation-triangle" style="color: var(--danger);"></i>
+                <p>警告：导入将覆盖当前所有日志数据，请确保已备份重要数据！</p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" onclick="closeImportModal()">取消</button>
+            <button class="btn btn-primary" onclick="importData()">
+                <i class="fas fa-file-import"></i> 确认导入
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 数据修复按钮（当检测不到数据时显示） -->
+<button id="fixDataBtn" class="fix-btn" onclick="forceResetData()">
+    <i class="fas fa-exclamation-triangle"></i> 点击修复数据
+</button>
+
+<script>
+// ========== 数据存储键名 ==========
+const STORAGE_KEY = 'changelog_data_v1';
+
+// ========== 默认数据（包含记账旗舰版所有功能） ==========
+const defaultData = [
+    {
+        id: 1,
+        type: 'feature',
+        title: '新增记录 - 智能表单与键盘导航',
+        date: '2026-02-02',
+        version: 'v3.0.0',
+        author: '枫',
+        icon: 'fa-keyboard',
+        desc: '核心记账入口，支持完整的收支记录功能。特别优化了键盘导航体验，支持方向键快速移动焦点，回车键提交，大幅提升录入效率。表单与当前查看月份智能联动，确保数据录入到正确的月份。',
+        steps: [
+            { title: '选择日期', desc: '点击日期输入框选择交易日期，默认为今天。支持手动输入或日历选择。' },
+            { title: '选择类型', desc: '下拉选择"收入"或"支出"。使用键盘↓键可快速展开下拉菜单。' },
+            { title: '选择/管理分类', desc: '点击分类下拉框选择类别。点击右侧齿轮图标可展开分类管理面板，添加或删除自定义分类。' },
+            { title: '键盘导航技巧', desc: '在表单中使用↑↓←→方向键可在字段间快速移动。在"备注"字段按回车键可直接提交表单，无需点击按钮。' },
+            { title: '填写金额与备注', desc: '输入金额（支持小数点），填写备注信息（可选但建议填写以便后期查询）。' },
+            { title: '提交记录', desc: '点击"添加记录"按钮或直接在备注框按回车键提交。记录将自动保存到当前查看的月份。' }
+        ],
+        changes: [
+            'add 支持方向键（↑↓←→）在表单字段间导航',
+            'add 支持回车键快速提交表单',
+            'add 表单自动关联当前查看月份（而非系统时间）',
+            'add 输入框聚焦时显示视觉反馈动画',
+            'add 金额字段支持小数点精确到分'
+        ],
+        tip: '<span class="highlight-red">重要技巧：</span>使用键盘导航时，从"日期"按→或↓可直接跳到"类型"，从"类型"按→可跳到"分类"，连续按↓可直达"金额"和"备注"，在"备注"按回车立即提交。全程无需鼠标，极速录入！'
+    },
+    {
+        id: 2,
+        type: 'feature',
+        title: '分类管理系统 - 动态增删改',
+        date: '2026-02-02',
+        version: 'v3.0.0',
+        author: '枫',
+        icon: 'fa-tags',
+        desc: '完整的收支分类管理功能，支持自定义分类的添加和删除。删除分类时会自动将该分类下的历史记录迁移到"其他"分类，确保数据完整性。分类数据全局共享，所有账本共用同一套分类体系。',
+        steps: [
+            { title: '展开分类管理', desc: '在"新增记录"区域，点击分类选择框右侧的齿轮图标（⚙️），展开分类管理面板。' },
+            { title: '添加新分类', desc: '在面板输入框中输入新分类名称，点击绿色"+"按钮添加。新分类立即生效，可在下拉框中选择。' },
+            { title: '删除分类', desc: '点击红色"垃圾桶"按钮，在弹出的提示框中输入要删除的分类名称（系统会列出可删除的分类列表）。' },
+            { title: '确认迁移', desc: '删除时系统会提示"相关记录将归为其他"，确认后该分类下的所有历史记录自动变更为"其他"分类。' },
+            { title: '收起面板', desc: '再次点击齿轮图标或点击页面其他区域，可收起分类管理面板。面板状态会自动记忆。' }
+        ],
+        changes: [
+            'add 支持自定义添加收入/支出分类',
+            'add 支持删除自定义分类（系统保留"其他"不可删）',
+            'add 删除分类时自动迁移关联记录到"其他"',
+            'add 分类面板展开/收起状态本地存储记忆',
+            'add 分类数据存储于 localStorage，跨账本共享'
+        ],
+        tip: '<span class="highlight-red">数据联动提醒：</span>分类修改会影响所有账本的所有记录！删除"餐饮"分类后，所有账本中标记为"餐饮"的记录都会变成"其他"，此操作不可逆，请谨慎操作。'
+    },
+    {
+        id: 3,
+        type: 'feature',
+        title: '本月明细 - 智能筛选与分页',
+        date: '2026-02-02',
+        version: 'v3.0.0',
+        author: '枫',
+        icon: 'fa-list-alt',
+        desc: '详细的月度交易记录列表，支持按类型和分类筛选，支持分页浏览。点击表头筛选箭头可快速过滤数据，适合查看大量记录时的精准定位。',
+        steps: [
+            { title: '查看记录列表', desc: '中间区域显示当前月份的详细记录，按日期倒序排列（最新的在最前）。' },
+            { title: '使用类型筛选', desc: '点击"类型"列标题旁的▼箭头，弹出筛选菜单，可选择"全部"、"收入"或"支出"进行过滤。' },
+            { title: '使用分类筛选', desc: '点击"分类"列标题旁的▼箭头，弹出菜单显示所有可用分类，选择特定分类只显示该类别记录。' },
+            { title: '分页浏览', desc: '底部显示分页控件，每页默认显示14条记录。点击"上一页"/"下一页"翻页，或查看当前页码。' },
+            { title: '删除单条记录', desc: '在记录行右侧点击"删除"按钮，确认后移除该条记录。删除后立即更新统计图表。' }
+        ],
+        changes: [
+            'add 支持按类型（收入/支出）筛选',
+            'add 支持按分类精确筛选',
+            'add 智能分页，每页14条记录',
+            'add 记录按日期倒序排列',
+            'add 删除记录后实时更新所有统计图表'
+        ],
+        tip: '<span class="highlight-red">筛选联动：</span>筛选条件会同时作用于列表、月度统计卡片、预算计算和图表展示。例如选择"支出+餐饮"，右侧饼图只显示餐饮支出分布，预算进度条也只计算餐饮支出。'
+    },
+    {
+        id: 4,
+        type: 'feature',
+        title: '月份管理系统 - 自定义选择与回收站',
+        date: '2026-02-02',
+        version: 'v3.0.0',
+        author: '枫',
+        icon: 'fa-calendar-alt',
+        desc: '强大的月份管理功能，支持快速切换月份、自定义添加任意年月、清空往年数据、删除月份到回收站等。删除的月份进入回收站可随时恢复，数据安全有保障。',
+        steps: [
+            { title: '打开月份选择器', desc: '点击"本月明细"上方的月份显示框（如"2024-01"），展开下拉菜单显示所有有数据的月份。' },
+            { title: '快速切换月份', desc: '在下拉菜单中点击目标月份，系统自动加载该月数据，更新列表和统计。' },
+            { title: '新建下月', desc: '点击"新建下月"按钮，系统自动创建下个月份并切换过去。如果下个月已有数据则直接切换。' },
+            { title: '自定义月份（齿轮菜单）', desc: '点击"新建下月"旁的小齿轮，选择"自定义月份"，输入任意年份和月份（1-12），点击添加。' },
+            { title: '删除月份', desc: '点击"删除月份"按钮，当前月份数据被清空并移入回收站。月份从列表中消失但可恢复。' },
+            { title: '恢复月份（齿轮菜单）', desc: '点击"删除月份"旁的小齿轮，选择"单独恢复"查看可恢复月份列表，或进入"回收站"批量管理。' },
+            { title: '清空往年数据', desc: '在小齿轮菜单中选择"清空往年月份"，一键删除去年及之前的所有月份数据（谨慎操作）。' },
+            { title: '同步电脑时间', desc: '在小齿轮菜单中选择"同步电脑时间"，立即切换回当前实际年月。' }
+        ],
+        changes: [
+            'add 智能月份选择器，只显示有数据的月份',
+            'add 支持自定义添加任意年月',
+            'add 月份删除后进入回收站机制',
+            'add 支持单独恢复或全部恢复已删月份',
+            'add 支持一键清空往年数据释放空间',
+            'add 月份数据与账本数据独立存储'
+        ],
+        tip: '<span class="highlight-red">重要机制：</span>删除月份只是将该月份标记为"已删除"并清空数据，记录仍保留在回收站列表中。彻底删除需要从回收站点击"彻底删除"按钮。清空往年数据会直接物理删除记录，不可恢复！'
+    },
+    {
+        id: 5,
+        type: 'feature',
+        title: '月度统计卡片 - 隐私保护与实时计算',
+        date: '2026-02-02',
+        version: 'v3.0.0',
+        author: '枫',
+        icon: 'fa-eye-slash',
+        desc: '金色渐变风格的月度收支统计卡片，实时计算并显示当月收入、支出和结余。支持点击切换隐私模式（模糊显示金额），适合在公共场合使用。',
+        steps: [
+            { title: '查看统计数据', desc: '在左侧表单下方，金色卡片显示当月总收入（绿色）、总支出（红色）和结余（棕色）。' },
+            { title: '切换隐私模式', desc: '点击卡片任意位置，金额数字会变为模糊状态（毛玻璃效果），再次点击恢复清晰。' },
+            { title: '识别隐私状态', desc: '卡片右上角显示眼睛图标，睁开表示可见，斜杠表示隐私模式。' },
+            { title: '实时更新', desc: '添加或删除记录后，卡片数据立即重新计算，无需刷新页面。' }
+        ],
+        changes: [
+            'add 金色渐变背景设计，视觉突出',
+            'add 一键切换隐私模糊显示模式',
+            'add 实时响应数据变更自动重算',
+            'add 状态记忆，下次打开保持上次设置',
+            'add 结余为正显示绿色，为负显示红色'
+        ],
+        tip: '隐私模式状态会被记忆，下次打开页面自动保持。在公共场合或截图分享时建议开启隐私保护。'
+    },
+    {
+        id: 6,
+        type: 'feature',
+        title: '预算闹钟 - 环形进度预警系统',
+        date: '2026-02-02',
+        version: 'v3.0.0',
+        author: '枫',
+        icon: 'fa-bell',
+        desc: '月度预算设定与监控功能，通过SVG环形进度条直观展示预算使用情况。达到80%时黄色警告，超支时红色提醒并弹窗提示，帮助控制消费。',
+        steps: [
+            { title: '设定预算', desc: '在"本月预算"输入框中输入当月计划支出金额（如5000），按回车或失焦后自动保存。' },
+            { title: '查看进度环', desc: '右侧显示圆形进度条，绿色表示安全（<80%），黄色表示警告（80-100%），红色表示超支（>100%）。' },
+            { title: '接收预警', desc: '当支出达到预算80%时，页面顶部弹出黄色警告条；达到100%时弹出红色超支提醒。' },
+            { title: '修改预算', desc: '随时修改预算金额，进度环会立即重新计算。设为0或留空表示不启用预算功能。' }
+        ],
+        changes: [
+            'add SVG动态环形进度条',
+            'add 三级颜色预警（绿/黄/红）',
+            'add 顶部Toast弹窗提醒',
+            'add 预算金额本地存储，跨月保留',
+            'add 实时计算已用预算比例'
+        ],
+        tip: '<span class="highlight-red">计算逻辑：</span>预算只计算"支出"类型记录，收入不计入。筛选"餐饮"分类后，预算进度也会相应只计算餐饮支出，方便分类预算控制。'
+    },
+    {
+        id: 7,
+        type: 'feature',
+        title: 'OCR智能识别 - 拍照自动记账',
+        date: '2026-02-02',
+        version: 'v3.0.0',
+        author: '枫',
+        icon: 'fa-receipt',
+        desc: '基于Tesseract.js的OCR文字识别功能，支持上传账单截图自动识别金额、日期和描述。支持批量处理、拖拽上传、人工核对后导入，彻底告别手动录入。',
+        steps: [
+            { title: '打开OCR面板', desc: '点击左侧"账单OCR"紫色按钮，展开OCR识别区域。' },
+            { title: '上传图片', desc: '点击虚线框区域选择图片，或直接将图片拖拽到虚线框内。支持批量选择多张。' },
+            { title: '等待识别', desc: '系统自动识别图片中的文字，提取日期、描述和金额。识别过程中显示"识别中..."提示。' },
+            { title: '核对与修正', desc: '识别结果以列表形式展示，可修改类型（收入/支出）、选择分类，删除识别错误的条目。' },
+            { title: '导入数据', desc: '点击"导入"按钮使用识别出的原始日期；点击"本月"按钮将所有记录导入到当前查看月份（日期统一为当月15日）。' },
+            { title: '清空列表', desc: '点击"清空"按钮移除所有待导入的识别结果，重新开始。' }
+        ],
+        changes: [
+            'add 集成Tesseract.js OCR引擎',
+            'add 支持拖拽上传和点击上传',
+            'add 批量识别处理',
+            'add 识别结果人工核对机制',
+            'add 支持导入原始日期或统一当月',
+            'add 图片预览和单条删除'
+        ],
+        tip: '<span class="highlight-red">识别技巧：</span>识别准确率取决于图片清晰度。建议截图时：1. 保持光线充足 2. 文字清晰可见 3. 避免倾斜。识别中文需要加载语言包，首次使用可能需要等待下载。'
+    },
+    {
+        id: 8,
+        type: 'feature',
+        title: '多账本管理系统 - 完全隔离的数据空间',
+        date: '2026-02-02',
+        version: 'v3.0.0',
+        author: '枫',
+        icon: 'fa-book',
+        desc: '支持创建多个独立账本（如个人、家庭、旅行、项目等），每个账本数据完全隔离，拥有独立的记录、统计和月份管理。总账单为默认账本不可删除。',
+        steps: [
+            { title: '展开账本管理', desc: '在左侧底部找到"账本管理"折叠卡片，点击标题展开管理面板。' },
+            { title: '查看账本列表', desc: '面板显示所有账本，每个账本显示总收入和总支出概览。当前账本高亮显示。' },
+            { title: '切换账本', desc: '点击列表中的账本名称，立即切换到该账本。顶部标题栏会显示当前账本名称。' },
+            { title: '新建账本', desc: '点击"新建"按钮，输入账本名称（如"2024旅行"），创建后立即切换。' },
+            { title: '重命名账本', desc: '点击"重命名"按钮，输入新名称。注意："总账单"不可重命名。' },
+            { title: '删除账本', desc: '点击"删除"按钮，确认后删除当前账本及其所有数据。注意："总账单"不可删除。' },
+            { title: '查看全局统计', desc: '面板底部显示所有账本的总收入合计和总支出合计，方便掌握全局财务状况。' }
+        ],
+        changes: [
+            'add 支持创建无限多个独立账本',
+            'add 账本间数据完全隔离',
+            'add 总账单作为默认账本受保护',
+            'add 账本列表显示收支概览',
+            'add 全局统计汇总所有账本数据',
+            'add 当前账本状态记忆，下次自动恢复'
+        ],
+        tip: '<span class="highlight-red">数据隔离说明：</span>切换账本后，左侧表单、中间列表、右侧图表、预算设置全部切换为新账本的数据。月份选择器也只显示该账本有数据的月份。账本切换不影响其他功能设置（如分类、壁纸等）。'
+    },
+    {
+        id: 9,
+        type: 'feature',
+        title: '全局数据导入导出 - 完整备份方案',
+        date: '2026-02-02',
+        version: 'v3.0.0',
+        author: '枫',
+        icon: 'fa-database',
+        desc: '完整的数据备份与恢复方案，导出包含所有账本、所有分类、预算设置、已删除月份记录，以及"今晚吃什么"、"愿望清单"、"菜谱伙食"等子页面数据。实现真正的全量备份。',
+        steps: [
+            { title: '导出全局数据', desc: '点击"全局数据导出"按钮，生成包含所有数据的JSON文件，自动下载到本地。建议定期备份。' },
+            { title: '查看导出内容', desc: '导出文件包含：所有账本记录、分类设置、预算、已删月份、今晚吃什么食物库、愿望清单、菜谱数据、界面设置等。' },
+            { title: '导入数据', desc: '点击"全局数据导入"按钮，选择之前导出的JSON文件。系统会解析并预览数据内容。' },
+            { title: '确认覆盖', desc: '导入前系统会警告"将覆盖当前所有数据"，确认后执行导入。导入完成后页面自动刷新。' },
+            { title: '跨设备迁移', desc: '在旧设备导出，将文件传输到新设备，在新设备打开本系统并导入，完成完整数据迁移。' }
+        ],
+        changes: [
+            'add 导出所有账本数据',
+            'add 导出子页面数据（今晚吃什么、愿望清单、菜谱）',
+            'add 导出系统设置（字号、展开状态等）',
+            'add 导入时数据完整性校验',
+            'add 导入后自动重新初始化系统',
+            'add 支持跨设备数据迁移'
+        ],
+        tip: '<span class="highlight-red">警告：</span>导入操作会完全覆盖当前浏览器的所有数据！导入前请务必先导出备份当前数据。建议将备份文件保存在安全位置，文件名包含日期以便区分版本。'
+    },
+    {
+        id: 10,
+        type: 'feature',
+        title: '图表统计系统 - 多维度可视化',
+        date: '2026-02-02',
+        version: 'v3.0.0',
+        author: '枫',
+        icon: 'fa-chart-pie',
+        desc: '基于Chart.js的多维度数据可视化，包括月度收支饼图、季度对比图、年度趋势折线图。图表支持交互、动画和实时更新，直观展示财务结构。',
+        steps: [
+            { title: '查看月度饼图', desc: '右侧区域显示"收入分布"和"支出分布"两个环形图，中心显示总金额，图例显示分类占比。' },
+            { title: '查看季度统计', desc: '底部区域显示当前季度（Q1/Q2/Q3/Q4）的收入和支出饼图，以及季度汇总数据。' },
+            { title: '查看年度趋势', desc: '底部显示年度12个月的收支趋势折线图，绿色线代表收入，红色线代表支出，直观展示财务走势。' },
+            { title: '交互操作', desc: '鼠标悬停在图表扇区或数据点上，显示详细金额和占比。点击图例可隐藏/显示特定分类。' },
+            { title: '响应筛选', desc: '在中间列表筛选特定分类后，右侧月度饼图会相应只显示该分类数据，方便深度分析。' }
+        ],
+        changes: [
+            'add 月度收支环形图（带中心总金额）',
+            'add 季度收支分布双饼图',
+            'add 年度12月趋势折线图',
+            'add 图表动画过渡效果',
+            'add 鼠标悬停交互提示',
+            'add 实时响应数据变更'
+        ],
+        tip: '<span class="highlight-red">图表联动：</span>列表筛选会实时影响图表展示。例如筛选"餐饮"分类后，右侧饼图只显示餐饮支出占总支出的比例，中心金额也只计算餐饮支出总额。'
+    },
+    {
+        id: 11,
+        type: 'feature',
+        title: '未来预测 - 财务规划助手',
+        date: '2026-02-02',
+        version: 'v3.0.0',
+        author: '枫',
+        icon: 'fa-crystal-ball',
+        desc: '基于历史数据智能分析存款能力，预测未来5/10/30年储蓄金额。对比结婚、购车、养娃等人生大事所需资金，给出实现时间预估和个性化建议。',
+        steps: [
+            { title: '展开预测面板', desc: '在底部"季度&年度概况"区域，点击"展开未来预测"按钮，显示详细预测内容。' },
+            { title: '查看存款能力', desc: '系统计算月均存款金额（总收入-总支出），显示"每月可存"或"每月净支出"。' },
+            { title: '查看未来预测', desc: '显示未来5年、10年、30年的预计储蓄总额，基于当前存款能力线性推算。' },
+            { title: '人生大事规划', desc: '对比三档规划：保守估算（48万）、城市中等（80万）、一线高配（135万），显示达成各目标所需年限。' },
+            { title: '查看个性化建议', desc: '根据存款速度，系统给出幽默但实用的建议，如"开挂的人生不需要解释"或"建议考虑领养"等。' },
+            { title: '收起面板', desc: '再次点击按钮可收起预测面板，状态会自动记忆。' }
+        ],
+        changes: [
+            'add 基于历史记录的存款能力计算',
+            'add 未来5/10/30年储蓄预测',
+            'add 人生大事三档资金规划对比',
+            'add 目标达成时间预估',
+            'add 个性化幽默建议',
+            'add 面板展开/收起状态记忆'
+        ],
+        tip: '<span class="highlight-red">准确性提示：</span>预测基于已有记账记录计算，建议保持3个月以上完整记录以获得准确预测。如果显示"每月净支出"，说明入不敷出，需要先调整消费习惯。'
+    },
+    {
+        id: 12,
+        type: 'feature',
+        title: '音乐播放器 - IndexedDB本地存储',
+        date: '2026-02-02',
+        version: 'v3.0.0',
+        author: '枫',
+        icon: 'fa-music',
+        desc: '底部固定音乐播放器，支持添加本地音频文件播放。使用IndexedDB技术将音乐文件存储在浏览器本地，刷新页面后歌曲列表不丢失。支持播放控制、切歌、循环播放。',
+        steps: [
+            { title: '添加音乐', desc: '点击底部播放器右侧的"+"按钮，选择本地音频文件（支持多选），歌曲自动加入播放列表。' },
+            { title: '播放控制', desc: '点击播放/暂停按钮控制播放。使用"<"和">"按钮切换上一首/下一首。' },
+            { title: '查看歌名', desc: '左侧显示当前播放歌曲名称（自动去除文件扩展名），点击可展开完整名称。' },
+            { title: '自动续播', desc: '当前歌曲播放完毕自动播放下一首，最后一首结束后回到第一首循环播放。' },
+            { title: '持久化存储', desc: '歌曲文件存储在浏览器IndexedDB中，关闭页面再打开，歌曲列表依然存在，无需重新添加。' }
+        ],
+        changes: [
+            'add 基于IndexedDB的音乐文件持久化存储',
+            'add 支持MP3等常见音频格式',
+            'add 播放/暂停/上一首/下一首控制',
+            'add 列表循环播放',
+            'add 底部固定悬浮设计',
+            'add 多文件批量添加'
+        ],
+        tip: '<span class="highlight-red">存储限制：</span>IndexedDB存储受浏览器配额限制，通常每个域名可存50MB-250MB。如果添加过多大文件可能导致存储失败，建议定期清理不常听的歌曲。'
+    },
+    {
+        id: 13,
+        type: 'feature',
+        title: '个性化界面 - 壁纸、表情、字号',
+        date: '2026-02-02',
+        version: 'v3.0.0',
+        author: '枫',
+        icon: 'fa-paint-brush',
+        desc: '完整的界面个性化定制功能，支持自定义背景壁纸、右上角表情框、全局字号调节。所有设置自动保存，打造专属的记账环境。',
+        steps: [
+            { title: '设置背景壁纸', desc: '点击页面任意空白处（避开按钮），弹出文件选择框，选择图片作为背景。支持jpg/png/gif等格式。' },
+            { title: '设置GIF动图', desc: '点击右下角GIF框（70x70），选择GIF动图文件，显示在固定位置作为装饰。' },
+            { title: '设置表情图片', desc: '点击右上角"表情"虚线框，选择图片作为个性表情。点击右侧齿轮可调整大小或删除。' },
+            { title: '调整字号', desc: '点击右侧齿轮图标（⚙️），展开字号调节面板，拖动滑块调整全局字体大小（12-18px）。' },
+            { title: '调整表情尺寸', desc: '展开齿轮面板后，输入宽高数值（30-300px），点击"应用"调整表情框大小，点击"删除"移除表情。' }
+        ],
+        changes: [
+            'add 自定义背景壁纸（点击空白处设置）',
+            'add 右下角GIF动图框',
+            'add 右上角个性表情框（支持尺寸调节）',
+            'add 全局字号无级调节（12-18px）',
+            'add 所有个性化设置本地存储',
+            'add 点击空白处智能识别设置壁纸'
+        ],
+        tip: '<span class="highlight-red">设置技巧：</span>点击空白处设置壁纸时，请确保没有点击到任何按钮或输入框。建议准备一张浅色或模糊处理的背景图，确保文字可读性。字号调节对视力不好的用户特别友好。'
+    },
+    {
+        id: 14,
+        type: 'feature',
+        title: '侧边功能按钮 - 快速导航',
+        date: '2026-02-02',
+        version: 'v3.0.0',
+        author: '枫',
+        icon: 'fa-external-link-alt',
+        desc: '右侧固定悬浮的功能按钮组，提供快速跳转到子功能的入口。包括今晚吃什么、备注数据统计、愿望清单、菜谱伙食、更新日志等。',
+        steps: [
+            { title: '今晚吃什么', desc: '红色渐变按钮，点击进入转盘随机选餐页面。解决每日用餐选择困难症。' },
+            { title: '备注数据统计', desc: '绿色渐变按钮，进入备注分析页面，查看各备注关键词的支出统计。' },
+            { title: '愿望清单', desc: '粉色渐变按钮，进入目标储蓄管理页面，设立和追踪储蓄目标。' },
+            { title: '菜谱伙食', desc: '橙色渐变按钮，进入菜谱管理系统，记录食谱和计算伙食成本。' },
+            { title: '更新日志', desc: '紫色渐变按钮，进入本页面，查看所有功能说明和使用指南。' }
+        ],
+        changes: [
+            'add 右侧固定悬浮按钮组',
+            'add 渐变色彩区分不同功能',
+            'add 悬停上浮动画效果',
+            'add 新窗口/标签页打开子功能',
+            'add 按钮位置错开防止误触'
+        ],
+        tip: '<span class="highlight-red">数据联动：</span>这些子功能页面与主账本数据互通。例如"今晚吃什么"抽取的结果可以一键记为餐饮支出，"愿望清单"会读取月度结余计算进度。'
+    },
+    {
+        id: 15,
+        type: 'feature',
+        title: '密码保护 - 访问控制',
+        date: '2026-02-02',
+        version: 'v3.0.0',
+        author: '枫',
+        icon: 'fa-lock',
+        desc: '进入系统需要输入密码（默认12315），保护财务数据隐私。密码验证通过后本次会话免密，下次打开需重新验证。支持回车键提交。',
+        steps: [
+            { title: '输入密码', desc: '首次打开页面显示密码弹窗，在输入框中输入访问密码。' },
+            { title: '回车提交', desc: '输入完成后按回车键或点击"进入系统"按钮提交验证。' },
+            { title: '验证通过', desc: '密码正确后弹窗消失，显示主界面。本次浏览器会话期间再次刷新无需重复输入。' },
+            { title: '验证失败', desc: '密码错误提示"密码错误！"，清空输入框等待重新输入。' }
+        ],
+        changes: [
+            'add 密码弹窗拦截未授权访问',
+            'add 支持回车键快速提交',
+            'add 本地存储验证状态（session）',
+            'add 错误提示和输入清空',
+            'add 密码硬编码为12315（可在代码中修改）'
+        ],
+        tip: '<span class="highlight-red">安全说明：</span>此密码仅提供基础访问控制，数据存储在本地浏览器中，专业用户仍可通过开发者工具查看。如需更高安全性，建议配合系统级加密使用。'
+    },
+    {
+        id: 16,
+        type: 'feature',
+        title: '测试数据生成 - 快速体验',
+        date: '2026-02-02',
+        version: 'v3.0.0',
+        author: '枫',
+        icon: 'fa-vial',
+        desc: '一键生成100条模拟记账数据（70条支出+30条收入），随机分布在当月各日期，用于快速体验系统功能和图表效果。',
+        steps: [
+            { title: '生成数据', desc: '点击左侧"生成测试数据"黄色按钮，系统自动创建100条记录。' },
+            { title: '查看分布', desc: '记录按分类均匀分布，支出涵盖所有分类，收入主要来自工资和理财。' },
+            { title: '查看图表', desc: '生成后所有图表立即更新，可看到完整的统计效果和趋势。' },
+            { title: '清理数据', desc: '如需删除测试数据，使用"清空数据"功能或逐条删除。' }
+        ],
+        changes: [
+            'add 一键生成100条混合记录',
+            'add 智能分类分布（70%支出30%收入）',
+            'add 随机日期分布（1-28日）',
+            'add 合理金额范围随机',
+            'add 生成后立即更新所有统计'
+        ],
+        tip: '<span class="highlight-red">注意：</span>测试数据会真实计入当前月份，影响预算计算和未来预测。建议在体验后及时清空，或专门创建一个"测试"账本用于体验功能。'
+    }
+];
+
+// ========== 全局状态 ==========
+let logsData = [];
+let currentEditId = null;
+let stepCounter = 0;
+
+// ========== 初始化 ==========
+document.addEventListener('DOMContentLoaded', function() {
+    initData();
+    renderLogs();
+    updateStats();
+    updateQuickNav();
+    initFontSize();
+    initEventListeners();
+});
+
+// ========== 数据初始化（修复版） ==========
+function initData() {
+    try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+            try {
+                const parsed = JSON.parse(stored);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    logsData = parsed;
+                    console.log('已从 localStorage 加载数据，共', logsData.length, '条');
+                    return;
+                } else {
+                    console.log('localStorage 数据为空数组，使用默认数据');
+                }
+            } catch (e) {
+                console.error('解析 localStorage 数据失败:', e);
+            }
+        }
+        
+        // 如果没有存储数据或解析失败，使用默认数据
+        logsData = JSON.parse(JSON.stringify(defaultData));
+        saveToStorage();
+        console.log('已初始化默认数据，共', logsData.length, '条');
+        
+    } catch (e) {
+        console.error('初始化数据失败:', e);
+        // 最后保底：直接使用默认数据
+        logsData = JSON.parse(JSON.stringify(defaultData));
+    }
+}
+
+function saveToStorage() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(logsData));
+    } catch (e) {
+        console.error('保存到 localStorage 失败:', e);
+        alert('保存失败，可能是存储空间不足');
+    }
+}
+
+function saveData() {
+    saveToStorage();
+    renderLogs();
+    updateStats();
+    updateQuickNav();
+}
+
+// ========== 强制重置数据（修复按钮） ==========
+function forceResetData() {
+    if (confirm('确定要重置为默认数据吗？这将恢复所有内置功能教程，但会丢失您自定义添加的日志。')) {
+        logsData = JSON.parse(JSON.stringify(defaultData));
+        saveToStorage();
+        renderLogs();
+        updateStats();
+        updateQuickNav();
+        document.getElementById('fixDataBtn').classList.remove('show');
+        alert('数据已重置为默认状态！');
+    }
+}
+
+// ========== 渲染功能 ==========
+function renderLogs() {
+    const container = document.getElementById('logList');
+    const filter = document.querySelector('.tag.active')?.dataset.filter || 'all';
+    const keyword = document.getElementById('searchInput').value.toLowerCase();
+    
+    container.innerHTML = '';
+    
+    let visibleCount = 0;
+    
+    // 确保 logsData 是数组
+    if (!Array.isArray(logsData)) {
+        logsData = [];
+    }
+    
+    logsData.forEach((log, index) => {
+        if (!log || typeof log !== 'object') return;
+        
+        // 筛选
+        if (filter !== 'all' && log.type !== filter) return;
+        
+        // 搜索
+        const title = (log.title || '').toLowerCase();
+        const desc = (log.desc || '').toLowerCase();
+        if (keyword && !title.includes(keyword) && !desc.includes(keyword)) return;
+        
+        visibleCount++;
+        
+        const item = createLogElement(log, index);
+        container.appendChild(item);
+    });
+    
+    // 显示/隐藏空状态
+    const emptyState = document.getElementById('emptyState');
+    const fixBtn = document.getElementById('fixDataBtn');
+    
+    if (visibleCount === 0) {
+        emptyState.style.display = 'block';
+        if (logsData.length === 0) {
+            fixBtn.classList.add('show');
+        }
+    } else {
+        emptyState.style.display = 'none';
+        fixBtn.classList.remove('show');
+    }
+}
+
+function createLogElement(log, index) {
+    const div = document.createElement('div');
+    div.className = 'log-item';
+    div.dataset.type = log.type || 'feature';
+    div.dataset.id = log.id;
+    div.id = 'log-' + log.id;
+    
+    const typeNames = {
+        feature: '新增',
+        update: '更新',
+        fix: '修复',
+        optimize: '优化'
+    };
+    
+    const typeClass = 'badge-' + (log.type || 'feature');
+    
+    // 生成步骤HTML
+    let stepsHtml = '';
+    if (log.steps && Array.isArray(log.steps) && log.steps.length > 0) {
+        stepsHtml = log.steps.map((step, i) => {
+            const title = escapeHtml(step.title || '');
+            const desc = escapeHtml(step.desc || '');
+            return `
+                <div class="step">
+                    <div class="step-num">${i + 1}</div>
+                    <div class="step-content">
+                        <h5>${title}</h5>
+                        <p>${desc}</p>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+    
+    // 生成变更列表HTML
+    let changesHtml = '';
+    if (log.changes && Array.isArray(log.changes) && log.changes.length > 0) {
+        changesHtml = log.changes.map(change => {
+            const changeStr = String(change || '');
+            const type = changeStr.startsWith('add') ? 'add' : 
+                        changeStr.startsWith('fix') ? 'fix' : 
+                        changeStr.startsWith('remove') ? 'remove' : '';
+            return `<li class="${type}">${escapeHtml(changeStr)}</li>`;
+        }).join('');
+    }
+    
+    // 图标
+    const iconHtml = log.icon ? `<i class="fas ${log.icon}" style="color: var(--primary); font-size: 14px;"></i>` : '';
+    
+    // 处理tip中的HTML标签
+    const tipContent = log.tip || '';
+    
+    div.innerHTML = `
+        <div class="log-header" onclick="toggleLog(this)">
+            <span class="log-badge ${typeClass}">${typeNames[log.type] || '新增'}</span>
+            <div class="log-title-wrap">
+                <div class="log-title">
+                    ${escapeHtml(log.title || '无标题')}
+                    ${iconHtml}
+                </div>
+                <div class="log-meta">
+                    <span><i class="fas fa-calendar"></i> ${log.date || ''}</span>
+                    ${log.author ? `<span><i class="fas fa-user"></i> ${escapeHtml(log.author)}</span>` : ''}
+                    ${log.version ? `<span><i class="fas fa-tag"></i> ${escapeHtml(log.version)}</span>` : ''}
+                </div>
+            </div>
+            <div class="log-actions" onclick="event.stopPropagation()">
+                <button class="action-btn" onclick="editLog(${log.id})" title="编辑">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button class="action-btn delete" onclick="deleteLog(${log.id})" title="删除">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+            <div class="log-toggle">
+                <i class="fas fa-chevron-down"></i>
+            </div>
+        </div>
+        <div class="log-content">
+            ${log.desc ? `
+            <div class="log-section">
+                <h4><i class="fas fa-info-circle"></i> 功能说明</h4>
+                <p class="log-desc">${escapeHtml(log.desc)}</p>
+            </div>
+            ` : ''}
+            
+            ${stepsHtml ? `
+            <div class="log-section">
+                <h4><i class="fas fa-play-circle"></i> 使用方法</h4>
+                <div class="usage-steps">
+                    ${stepsHtml}
+                </div>
+            </div>
+            ` : ''}
+            
+            ${changesHtml ? `
+            <div class="log-section">
+                <h4><i class="fas fa-list-check"></i> 相关变更</h4>
+                <ul class="change-list">
+                    ${changesHtml}
+                </ul>
+            </div>
+            ` : ''}
+            
+            ${tipContent ? `
+            <div class="important-box">
+                <i class="fas fa-lightbulb"></i>
+                <div>${tipContent}</div>
+            </div>
+            ` : ''}
+        </div>
+    `;
+    
+    return div;
+}
+
+function updateStats() {
+    const types = ['feature', 'update', 'fix', 'optimize'];
+    const counts = {};
+    
+    types.forEach(type => {
+        counts[type] = logsData.filter(log => log && log.type === type).length;
+    });
+    
+    document.getElementById('stat-feature').textContent = counts.feature || 0;
+    document.getElementById('stat-update').textContent = counts.update || 0;
+    document.getElementById('stat-fix').textContent = counts.fix || 0;
+    document.getElementById('stat-total').textContent = logsData.length;
+}
+
+function updateQuickNav() {
+    const list = document.getElementById('quickNavList');
+    list.innerHTML = '';
+    
+    logsData.forEach((log, index) => {
+        if (!log || !log.title) return;
+        const li = document.createElement('li');
+        const shortTitle = log.title.substring(0, 20) + (log.title.length > 20 ? '...' : '');
+        li.innerHTML = `<a href="#log-${log.id}" onclick="scrollToLog(${log.id}); return false;">${escapeHtml(shortTitle)}</a>`;
+        list.appendChild(li);
+    });
+}
+
+// ========== 交互功能 ==========
+function toggleLog(header) {
+    const item = header.parentElement;
+    item.classList.toggle('expanded');
+}
+
+function expandAll() {
+    document.querySelectorAll('.log-item').forEach(item => {
+        item.classList.add('expanded');
+    });
+}
+
+function collapseAll() {
+    document.querySelectorAll('.log-item').forEach(item => {
+        item.classList.remove('expanded');
+    });
+}
+
+function scrollToLog(id) {
+    const item = document.querySelector(`.log-item[data-id="${id}"]`);
+    if (item) {
+        item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        item.classList.add('expanded');
+    }
+}
+
+// ========== 编辑功能 ==========
+function openAddModal() {
+    currentEditId = null;
+    document.getElementById('modalTitle').textContent = '新增更新日志';
+    document.getElementById('logForm').reset();
+    document.getElementById('logDate').value = new Date().toISOString().split('T')[0];
+    document.getElementById('editId').value = '';
+    
+    // 重置步骤
+    stepCounter = 0;
+    document.getElementById('stepsContainer').innerHTML = '';
+    addStep(); // 默认添加一个步骤
+    
+    document.getElementById('editModal').classList.add('active');
+}
+
+function editLog(id) {
+    const log = logsData.find(l => l && l.id === id);
+    if (!log) return;
+    
+    currentEditId = id;
+    document.getElementById('modalTitle').textContent = '编辑更新日志';
+    document.getElementById('editId').value = id;
+    document.getElementById('logType').value = log.type || 'feature';
+    document.getElementById('logTitle').value = log.title || '';
+    document.getElementById('logDate').value = log.date || '';
+    document.getElementById('logVersion').value = log.version || '';
+    document.getElementById('logAuthor').value = log.author || '';
+    document.getElementById('logIcon').value = log.icon || '';
+    document.getElementById('logDesc').value = log.desc || '';
+    document.getElementById('logChanges').value = (log.changes || []).join('\n');
+    document.getElementById('logTip').value = log.tip || '';
+    
+    // 加载步骤
+    stepCounter = 0;
+    document.getElementById('stepsContainer').innerHTML = '';
+    if (log.steps && log.steps.length > 0) {
+        log.steps.forEach(step => addStep(step.title, step.desc));
+    } else {
+        addStep();
+    }
+    
+    document.getElementById('editModal').classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('editModal').classList.remove('active');
+}
+
+function addStep(title = '', desc = '') {
+    stepCounter++;
+    const container = document.getElementById('stepsContainer');
+    const div = document.createElement('div');
+    div.className = 'step-editor';
+    div.dataset.stepId = stepCounter;
+    div.innerHTML = `
+        <div class="step-num">${container.children.length + 1}</div>
+        <div class="form-group">
+            <input type="text" placeholder="步骤标题" class="step-title" value="${escapeHtml(title)}">
+        </div>
+        <div class="form-group">
+            <input type="text" placeholder="步骤描述" class="step-desc" value="${escapeHtml(desc)}">
+        </div>
+        <button type="button" class="btn btn-danger btn-small" onclick="removeStep(${stepCounter})">
+            <i class="fas fa-trash"></i>
+        </button>
+    `;
+    container.appendChild(div);
+    updateStepNumbers();
+}
+
+function removeStep(id) {
+    const step = document.querySelector(`.step-editor[data-step-id="${id}"]`);
+    if (step) {
+        step.remove();
+        updateStepNumbers();
+    }
+}
+
+function updateStepNumbers() {
+    document.querySelectorAll('.step-editor').forEach((editor, index) => {
+        editor.querySelector('.step-num').textContent = index + 1;
+    });
+}
+
+function saveLog() {
+    // 验证必填项
+    const type = document.getElementById('logType').value;
+    const title = document.getElementById('logTitle').value.trim();
+    const date = document.getElementById('logDate').value;
+    
+    if (!title || !date) {
+        alert('请填写必填项（标题、日期）');
+        return;
+    }
+    
+    // 收集步骤
+    const steps = [];
+    document.querySelectorAll('.step-editor').forEach(editor => {
+        const stepTitle = editor.querySelector('.step-title').value.trim();
+        const stepDesc = editor.querySelector('.step-desc').value.trim();
+        if (stepTitle || stepDesc) {
+            steps.push({ title: stepTitle, desc: stepDesc });
+        }
+    });
+    
+    // 收集变更列表
+    const changesText = document.getElementById('logChanges').value.trim();
+    const changes = changesText ? changesText.split('\n').filter(line => line.trim()) : [];
+    
+    const logData = {
+        id: currentEditId || Date.now(),
+        type: type,
+        title: title,
+        date: date,
+        version: document.getElementById('logVersion').value.trim(),
+        author: document.getElementById('logAuthor').value.trim(),
+        icon: document.getElementById('logIcon').value.trim(),
+        desc: document.getElementById('logDesc').value.trim(),
+        steps: steps,
+        changes: changes,
+        tip: document.getElementById('logTip').value.trim()
+    };
+    
+    if (currentEditId) {
+        // 更新
+        const index = logsData.findIndex(l => l && l.id === currentEditId);
+        if (index !== -1) {
+            logsData[index] = logData;
+        }
+    } else {
+        // 新增 - 插入到最前面
+        logsData.unshift(logData);
+    }
+    
+    saveData();
+    closeModal();
+}
+
+function deleteLog(id) {
+    if (!confirm('确定要删除这条日志吗？此操作不可恢复。')) return;
+    
+    logsData = logsData.filter(l => l && l.id !== id);
+    saveData();
+}
+
+// ========== 导入导出功能 ==========
+function exportData() {
+    const dataStr = JSON.stringify(logsData, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `changelog_backup_${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function openImportModal() {
+    document.getElementById('importModal').classList.add('active');
+    document.getElementById('importData').value = '';
+    document.getElementById('importFile').value = '';
+}
+
+function closeImportModal() {
+    document.getElementById('importModal').classList.remove('active');
+}
+
+function handleFileSelect(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        document.getElementById('importData').value = e.target.result;
+    };
+    reader.readAsText(file);
+}
+
+function importData() {
+    const dataStr = document.getElementById('importData').value.trim();
+    if (!dataStr) {
+        alert('请输入要导入的数据');
+        return;
+    }
+    
+    try {
+        const data = JSON.parse(dataStr);
+        if (!Array.isArray(data)) {
+            throw new Error('数据格式错误：必须是数组');
+        }
+        
+        if (!confirm(`确定要导入 ${data.length} 条日志吗？这将覆盖当前所有数据！`)) {
+            return;
+        }
+        
+        logsData = data.filter(item => item && typeof item === 'object');
+        saveData();
+        closeImportModal();
+        alert('导入成功！');
+    } catch (e) {
+        alert('导入失败：' + e.message);
+    }
+}
+
+// ========== 字号调节 ==========
+function initFontSize() {
+    const FONT_SIZE_KEY = 'appFontSize';
+    let currentFontSize = parseInt(localStorage.getItem(FONT_SIZE_KEY)) || 14;
+
+    function setFontSize(size) {
+        currentFontSize = size;
+        document.documentElement.style.setProperty('--font-base', size + 'px');
+        localStorage.setItem(FONT_SIZE_KEY, size);
+        document.getElementById('fontSizeSlider').value = size;
+        document.getElementById('fontSizeValue').textContent = size + 'px';
+    }
+
+    document.getElementById('fontSizeSlider').addEventListener('input', e => {
+        setFontSize(parseInt(e.target.value));
+    });
+
+    setFontSize(currentFontSize);
+}
+
+// ========== 事件监听初始化 ==========
+function initEventListeners() {
+    // 设置按钮切换
+    document.getElementById('settingsToggle').addEventListener('click', () => {
+        const panel = document.getElementById('fontSizePanel');
+        panel.style.display = panel.style.display === 'flex' ? 'none' : 'flex';
+    });
+
+    // 点击其他地方关闭面板
+    document.addEventListener('click', e => {
+        if (!e.target.closest('#settingsToggle') && !e.target.closest('#fontSizePanel')) {
+            document.getElementById('fontSizePanel').style.display = 'none';
+        }
+    });
+
+    // 筛选标签
+    document.querySelectorAll('.filter-tags .tag').forEach(tag => {
+        tag.addEventListener('click', () => {
+            document.querySelectorAll('.filter-tags .tag').forEach(t => t.classList.remove('active'));
+            tag.classList.add('active');
+            renderLogs();
+        });
+    });
+
+    // 搜索框
+    document.getElementById('searchInput').addEventListener('input', renderLogs);
+}
+
+// ========== 工具函数 ==========
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+</script>
+
+</body>
+</html>

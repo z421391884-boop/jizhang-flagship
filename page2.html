@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>今天吃什么 · 转盘</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-store">
+<script src="/bootstrap.js"></script>
+<script src="/bridge.js"></script>
+<script>try{if(sessionStorage.getItem('passwordVerified')!=='true'){location.replace('index.html');}}catch(e){}</script>
+<style>
+:root {
+    --primary: #ec4141;
+    --primary-hover: #d62e2e;
+    --bg: #f5f5f5;
+    --card: #ffffff;
+    --text: #333333;
+    --text-secondary: #666666;
+    --border: #e5e5e5;
+    --shadow-sm: 0 2px 6px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+    --radius: 8px;
+    --transition: all 0.25s ease;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* 返回按钮 */
+#backBtn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 20px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 100;
+}
+
+#backBtn:hover {
+    background: var(--primary);
+    color: white;
+    box-shadow: var(--shadow-md);
+}
+
+/* 标题 */
+h1 {
+    margin: 40px 0 24px;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+/* 分类标签 */
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.tab {
+    padding: 10px 20px;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: var(--card);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: var(--shadow-sm);
+    color: var(--text-secondary);
+}
+
+.tab:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.tab.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+/* 控制区 */
+.controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+input[type="text"] {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    width: 160px;
+    font-size: 14px;
+    transition: var(--transition);
+}
+
+input[type="text"]:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+input[type="file"] {
+    display: none;
+}
+
+button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-hover);
+}
+
+.btn-secondary {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.btn-danger {
+    background: #ef4444;
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #dc2626;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* 转盘 */
+#wheelWrapper {
+    position: relative;
+    width: 500px;
+    height: 500px;
+    max-width: 90vw;
+    max-height: 90vw;
+    margin: 0 auto;
+}
+
+#wheel {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 6px solid white;
+    box-shadow: var(--shadow-md);
+    transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+}
+
+#pointer {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-top: 20px solid var(--primary);
+    z-index: 2;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+}
+
+/* 结果 */
+.result {
+    margin-top: 24px;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary);
+    min-height: 36px;
+}
+
+/* 食物列表 */
+.list {
+    margin-top: 24px;
+    width: 100%;
+    max-width: 560px;
+    text-align: center;
+}
+
+.list span {
+    display: inline-block;
+    margin: 4px;
+    padding: 6px 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    font-size: 14px;
+    transition: var(--transition);
+}
+
+.list span i {
+    margin-left: 6px;
+    cursor: pointer;
+    color: var(--text-tertiary);
+    font-style: normal;
+    font-weight: 600;
+}
+
+.list span i:hover {
+    color: var(--danger);
+}
+
+.list span.hit {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.list span.hit i {
+    color: rgba(255,255,255,0.8);
+}
+
+/* 响应式 */
+@media (max-width: 600px) {
+    h1 {
+        font-size: 22px;
+        margin-top: 60px;
+    }
+    
+    .tabs {
+        gap: 6px;
+    }
+    
+    .tab {
+        padding: 8px 14px;
+        font-size: 13px;
+    }
+    
+    .controls {
+        gap: 6px;
+    }
+    
+    input[type="text"] {
+        width: 120px;
+    }
+    
+    button {
+        padding: 8px 14px;
+        font-size: 13px;
+    }
+}
+</style>
+</head>
+<body>
+
+<button id="backBtn" onclick="goBack()">
+    <i class="fas fa-arrow-left"></i> 返回
+</button>
+
+<h1>今天吃什么？</h1>
+
+<div class="tabs">
+    <div class="tab active" data-cat="breakfast">早餐</div>
+    <div class="tab" data-cat="lunch">午餐</div>
+    <div class="tab" data-cat="dinner">晚餐</div>
+    <div class="tab" data-cat="midnight">宵夜</div>
+    <div class="tab" data-cat="cold">冷饮</div>
+</div>
+
+<div class="controls">
+    <input id="foodInput" type="text" placeholder="添加食物">
+    <button class="btn-primary" onclick="addFood()">添加</button>
+    <button class="btn-secondary" onclick="importBulk()">导入</button>
+    <button class="btn-danger" onclick="clearAll()">清空</button>
+    <button id="spinBtn" class="btn-primary" onclick="spin()">开始</button>
+</div>
+
+<div id="wheelWrapper">
+    <canvas id="wheel" width="500" height="500"></canvas>
+    <div id="pointer"></div>
+</div>
+
+<div class="result" id="result">点击"开始"转动转盘</div>
+
+<div class="list" id="foodList"></div>
+
+<input id="bulkFile" type="file" accept=".json">
+
+<script>
+/* 默认食物 */
+const defaultFoods = {
+    breakfast: ['豆浆', '油条', '包子', '三明治', '燕麦片'],
+    lunch: ['宫保鸡丁', '番茄炒蛋', '黄焖鸡', '牛肉面', '沙拉'],
+    dinner: ['烤鱼', '火锅', '寿司', '披萨', '炒饭'],
+    midnight: ['烧烤', '泡面', '炸鸡', '串串', '凉皮'],
+    cold: ['柠檬茶', '珍珠奶茶', '草莓奶昔', '冰美式', '杨枝甘露']
+};
+
+let foods = safeParse(localStorage.getItem('wheelFoods'), null) || JSON.parse(JSON.stringify(defaultFoods));
+if (!foods || typeof foods !== 'object' || Array.isArray(foods)) foods = JSON.parse(JSON.stringify(defaultFoods));
+let currentCat = 'breakfast';
+let currentDeg = 0;
+
+const canvas = document.getElementById('wheel');
+const ctx = canvas.getContext('2d');
+
+/* 类别切换 */
+document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        currentCat = t.dataset.cat;
+        drawWheel();
+        listFoods();
+    });
+});
+
+/* 绘制转盘 */
+function drawWheel() {
+    const list = foods[currentCat] || [];
+    const len = list.length;
+    const size = canvas.width;
+    const cx = size / 2;
+    const cy = size / 2;
+    const radius = size / 2 - 6;
+    
+    ctx.clearRect(0, 0, size, size);
+    
+    if (!len) {
+        ctx.fillStyle = '#ccc';
+        ctx.textAlign = 'center';
+        ctx.font = '18px sans-serif';
+        ctx.fillText('还没有食物哦~', cx, cy);
+        return;
+    }
+    
+    const angle = 2 * Math.PI / len;
+    
+    for (let i = 0; i < len; i++) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, i * angle, (i + 1) * angle);
+        ctx.closePath();
+        ctx.fillStyle = `hsl(${i * 360 / len}, 75%, 60%)`;
+        ctx.fill();
+        
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(i * angle + angle / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText(list[i], radius - 16, 6);
+        ctx.restore();
+    }
+    
+    // 中心圆
+    ctx.beginPath();
+    ctx.arc(cx, cy, 30, 0, 2 * Math.PI);
+    ctx.fillStyle = 'white';
+    ctx.fill();
+    ctx.strokeStyle = '#e5e5e5';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+}
+
+/* 旋转 */
+function spin() {
+    const list = foods[currentCat] || [];
+    const len = list.length;
+    if (!len) {
+        alert('请先添加食物');
+        return;
+    }
+    
+    const targetIdx = Math.floor(Math.random() * len);
+    const singleAngle = 360 / len;
+    const stopDeg = 270 - (targetIdx * singleAngle + singleAngle / 2);
+    const totalDeg = 360 * 5 + stopDeg - (currentDeg % 360);
+    currentDeg += totalDeg;
+    
+    canvas.style.transitionDuration = '4s';
+    canvas.style.transform = `rotate(${currentDeg}deg)`;
+    document.getElementById('spinBtn').disabled = true;
+    
+    setTimeout(() => {
+        document.getElementById('result').textContent = `今天吃：${list[targetIdx]}！`;
+        highlightFood(targetIdx);
+        document.getElementById('spinBtn').disabled = false;
+    }, 4000);
+}
+
+/* 食物管理 */
+function addFood() {
+    const val = document.getElementById('foodInput').value.trim();
+    if (!val) {
+        alert('请输入食物名称');
+        return;
+    }
+    foods[currentCat] = Array.isArray(foods[currentCat]) ? foods[currentCat] : [];
+    if (foods[currentCat].includes(val)) {
+        alert('该食物已存在');
+        return;
+    }
+    foods[currentCat].push(val);
+    save();
+    drawWheel();
+    listFoods();
+    document.getElementById('foodInput').value = '';
+}
+
+function delFood(i) {
+    foods[currentCat].splice(i, 1);
+    save();
+    drawWheel();
+    listFoods();
+}
+
+function listFoods() {
+    const list = Array.isArray(foods[currentCat]) ? foods[currentCat] : [];
+    document.getElementById('foodList').innerHTML = list.map((f, i) => 
+        `<span data-idx="${i}">${esc(f)}<i onclick="delFood(${i})">×</i></span>`
+    ).join('');
+}
+
+function highlightFood(idx) {
+    document.querySelectorAll('#foodList span').forEach(s => s.classList.remove('hit'));
+    const target = document.querySelector(`#foodList span[data-idx="${idx}"]`);
+    if (target) target.classList.add('hit');
+}
+
+function save() {
+    localStorage.setItem('wheelFoods', JSON.stringify(foods));
+}
+
+/* 导入 */
+function importBulk() {
+    document.getElementById('bulkFile').click();
+}
+
+document.getElementById('bulkFile').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            const data = JSON.parse(reader.result);
+            if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('格式错误');
+            Object.keys(defaultFoods).forEach(k => {
+                if (!Array.isArray(data[k])) return;
+                foods[k] = data[k].map(v => String(v).trim()).filter(Boolean);
+            });
+            save();
+            listFoods();
+            drawWheel();
+            alert('导入成功');
+        } catch (err) {
+            alert('文件格式错误：' + err.message);
+        }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+});
+
+/* 清空 */
+async function clearAll() {
+    const pwd = prompt('请输入清空密码（与启动密码相同）');
+    if (pwd === null) return;
+    let ok = false;
+    try {
+        if (window.pywebview && window.pywebview.api && window.pywebview.api.verify_password) {
+            const result = await window.pywebview.api.verify_password(pwd);
+            ok = !!(result && result.ok);
+        }
+    } catch (e) { ok = false; }
+    if (!ok) {
+        alert('密码错误');
+        return;
+    }
+    if (!confirm('确定清空全部类别食物？')) return;
+    foods = { breakfast: [], lunch: [], dinner: [], midnight: [], cold: [] };
+    save();
+    listFoods();
+    drawWheel();
+}
+
+/* 初始化 */
+function init() {
+    drawWheel();
+    listFoods();
+}
+
+init();
+</script>
+</body>
+</html>

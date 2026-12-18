@@ -1,0 +1,2749 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>愿望清单 - 记账旗舰版</title>
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<meta http-equiv="Cache-Control" content="no-store">
+<script src="/bootstrap.js"></script>
+<script src="/bridge.js"></script>
+<script>try{if(sessionStorage.getItem('passwordVerified')!=='true'){location.replace('index.html');}}catch(e){}</script>
+<style>
+:root {
+    --font-base: 14px;
+    --primary: #ec4141;
+    --primary-hover: #d62e2e;
+    --secondary: #3b82f6;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --purple: #8b5cf6;
+    --pink: #ec4899;
+    
+    --bg-primary: #f5f5f5;
+    --bg-card: #ffffff;
+    --bg-hover: #f8f8f8;
+    
+    --text-primary: #333333;
+    --text-secondary: #666666;
+    --text-tertiary: #999999;
+    
+    --border-color: #e5e5e5;
+    --border-light: #eeeeee;
+    
+    --shadow-sm: 0 2px 4px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+    
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    
+    --transition: all 0.25s ease;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    min-height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    padding-bottom: 40px;
+    font-size: var(--font-base);
+}
+
+/* ========== 头部 ========== */
+.header {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    padding: 16px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.back-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: calc(var(--font-base) + 1px);
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+    transition: var(--transition);
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.back-btn:hover {
+    background: var(--bg-hover);
+    color: var(--primary);
+}
+
+.header h1 {
+    font-size: calc(var(--font-base) + 6px);
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.header h1 i {
+    color: var(--pink);
+    font-size: calc(var(--font-base) + 8px);
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+/* ========== 统计卡片 ========== */
+.stats-bar {
+    max-width: 1400px;
+    margin: 20px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
+    text-align: center;
+}
+
+.stat-card i {
+    font-size: 24px;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.stat-card .value {
+    font-size: calc(var(--font-base) + 8px);
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.stat-card .label {
+    font-size: calc(var(--font-base) - 1px);
+    color: var(--text-secondary);
+}
+
+.stat-card.total i { color: var(--purple); }
+.stat-card.cooling i { color: var(--secondary); }
+.stat-card.ready i { color: var(--success); }
+.stat-card.saved i { color: var(--warning); }
+
+/* ========== 主布局 ========== */
+.main-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 20px;
+}
+
+/* ========== 左侧控制面板 ========== */
+.control-panel {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
+    height: fit-content;
+    position: sticky;
+    top: 90px;
+}
+
+.control-panel h3 {
+    font-size: calc(var(--font-base) + 2px);
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-primary);
+}
+
+.control-panel h3 i {
+    color: var(--primary);
+}
+
+/* 存钱能力显示 */
+.save-power {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 20px;
+    border: 1px solid #fcd34d;
+}
+
+.save-power h4 {
+    font-size: calc(var(--font-base) - 1px);
+    color: #92400e;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.save-power .amount {
+    font-size: calc(var(--font-base) + 6px);
+    font-weight: 700;
+    color: #92400e;
+}
+
+.save-power .hint {
+    font-size: calc(var(--font-base) - 2px);
+    color: #a16207;
+    margin-top: 6px;
+}
+
+/* 筛选标签 */
+.filter-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.filter-tab {
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: var(--transition);
+    border: 1px solid transparent;
+    background: var(--bg-hover);
+    color: var(--text-secondary);
+}
+
+.filter-tab:hover {
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.filter-tab.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.filter-tab .count {
+    background: rgba(255,255,255,0.2);
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: calc(var(--font-base) - 2px);
+}
+
+.filter-tab.active .count {
+    background: rgba(255,255,255,0.3);
+}
+
+/* 添加按钮 */
+.add-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: calc(var(--font-base) + 1px);
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: var(--transition);
+    margin-bottom: 10px;
+}
+
+.add-btn:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+/* 批量打开链接按钮 */
+.batch-open-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--secondary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: calc(var(--font-base) + 1px);
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: var(--transition);
+}
+
+.batch-open-btn:hover {
+    background: #2563eb;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.batch-open-btn:disabled {
+    background: var(--text-tertiary);
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ========== 愿望列表 ========== */
+.wish-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+    align-content: start;
+}
+
+/* 愿望卡片 */
+.wish-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+}
+
+.wish-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+
+.wish-card.cooling {
+    border-left: 4px solid var(--secondary);
+}
+
+.wish-card.ready {
+    border-left: 4px solid var(--success);
+}
+
+.wish-card.bought {
+    border-left: 4px solid var(--purple);
+    opacity: 0.8;
+}
+
+.wish-card.givenup {
+    border-left: 4px solid var(--text-tertiary);
+    opacity: 0.6;
+}
+
+/* 图片区域 */
+.wish-image {
+    height: 160px;
+    background: var(--bg-hover);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.wish-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.wish-image .placeholder {
+    color: var(--text-tertiary);
+    font-size: 48px;
+}
+
+.wish-image .cooling-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(59, 130, 246, 0.9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    gap: 8px;
+}
+
+.wish-image .cooling-overlay i {
+    font-size: 32px;
+}
+
+.wish-image .cooling-overlay .days {
+    font-size: calc(var(--font-base) + 4px);
+    font-weight: 700;
+}
+
+/* 价格变动标签 */
+.price-change-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    z-index: 10;
+}
+
+.price-change-badge.up {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.price-change-badge.down {
+    background: #d1fae5;
+    color: #059669;
+}
+
+/* 内容区域 */
+.wish-content {
+    padding: 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.wish-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    gap: 8px;
+}
+
+.wish-name {
+    font-size: calc(var(--font-base) + 2px);
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.4;
+    flex: 1;
+}
+
+.wish-priority {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: calc(var(--font-base) - 2px);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.wish-priority.high {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.wish-priority.medium {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.wish-priority.low {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+/* 价格显示区域 */
+.wish-price-section {
+    margin-bottom: 12px;
+}
+
+.wish-price-main {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.wish-price-current {
+    font-size: calc(var(--font-base) + 8px);
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.wish-price-original {
+    font-size: calc(var(--font-base) + 2px);
+    color: var(--text-tertiary);
+    text-decoration: line-through;
+}
+
+.price-change-info {
+    font-size: 12px;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.price-change-info.up {
+    color: #dc2626;
+}
+
+.price-change-info.down {
+    color: #059669;
+}
+
+/* 心理价位提醒 */
+.target-price-alert {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border: 1px solid #f59e0b;
+    border-radius: var(--radius-md);
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #92400e;
+    font-weight: 600;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.8; }
+}
+
+.target-price-alert i {
+    color: #f59e0b;
+    font-size: 16px;
+}
+
+/* 进度条 */
+.wish-progress {
+    margin-bottom: 12px;
+}
+
+.progress-bar {
+    height: 6px;
+    background: var(--border-light);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 6px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--success), #34d399);
+    border-radius: 3px;
+    transition: width 0.5s ease;
+}
+
+.progress-text {
+    font-size: calc(var(--font-base) - 2px);
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+}
+
+.progress-text .days-left {
+    color: var(--success);
+    font-weight: 600;
+}
+
+/* 状态标签 */
+.wish-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-size: calc(var(--font-base) - 2px);
+    margin-bottom: 12px;
+    width: fit-content;
+}
+
+.wish-status.cooling {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.wish-status.ready {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.wish-status.bought {
+    background: #ede9fe;
+    color: #5b21b6;
+}
+
+.wish-status.givenup {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+/* 操作按钮 */
+.wish-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+    flex-wrap: wrap;
+}
+
+.wish-actions button {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: calc(var(--font-base) - 1px);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: var(--transition);
+    min-width: 60px;
+}
+
+.btn-buy {
+    background: var(--success);
+    color: white;
+}
+
+.btn-buy:hover:not(:disabled) {
+    background: #059669;
+}
+
+.btn-buy:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-link {
+    background: var(--secondary);
+    color: white;
+}
+
+.btn-link:hover {
+    background: #2563eb;
+}
+
+.btn-price {
+    background: var(--warning);
+    color: white;
+}
+
+.btn-price:hover {
+    background: #d97706;
+}
+
+.btn-target {
+    background: #8b5cf6;
+    color: white;
+}
+
+.btn-target:hover {
+    background: #7c3aed;
+}
+
+.btn-giveup {
+    background: var(--bg-hover);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.btn-giveup:hover {
+    background: #fee2e2;
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.btn-delete {
+    background: var(--danger);
+    color: white;
+    width: 36px;
+    flex: none;
+}
+
+.btn-delete:hover {
+    background: #dc2626;
+}
+
+/* 空状态 */
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-tertiary);
+}
+
+.empty-state i {
+    font-size: 64px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+.empty-state h3 {
+    font-size: calc(var(--font-base) + 4px);
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+/* ========== 弹窗 ========== */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+}
+
+.modal-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    font-size: calc(var(--font-base) + 4px);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.modal-header h3 i {
+    color: var(--primary);
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    transition: var(--transition);
+}
+
+.modal-close:hover {
+    background: var(--bg-hover);
+    color: var(--danger);
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: calc(var(--font-base) - 1px);
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: var(--font-base);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    transition: var(--transition);
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: var(--bg-card);
+}
+
+.form-group textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.image-upload {
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 30px;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition);
+    color: var(--text-tertiary);
+}
+
+.image-upload:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: rgba(236, 65, 65, 0.04);
+}
+
+.image-upload i {
+    font-size: 32px;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.image-preview {
+    position: relative;
+    margin-top: 12px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    display: none;
+}
+
+.image-preview.show {
+    display: block;
+}
+
+.image-preview img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+
+.image-preview .remove-img {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: var(--danger);
+    color: white;
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    gap: 12px;
+}
+
+.modal-footer button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: var(--font-base);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-cancel {
+    background: var(--bg-hover);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.btn-cancel:hover {
+    border-color: var(--text-secondary);
+}
+
+.btn-save {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-save:hover {
+    background: var(--primary-hover);
+}
+
+/* 价格历史显示 */
+.price-history {
+    background: var(--bg-hover);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    margin-bottom: 16px;
+}
+
+.price-history h4 {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.price-history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 13px;
+}
+
+.price-history-item:last-child {
+    border-bottom: none;
+}
+
+.price-history-item .date {
+    color: var(--text-tertiary);
+}
+
+.price-history-item .price {
+    font-weight: 600;
+}
+
+.price-history-item .price.up {
+    color: #dc2626;
+}
+
+.price-history-item .price.down {
+    color: #059669;
+}
+
+/* Toast提示 */
+.toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 24px;
+    border-radius: var(--radius-md);
+    color: white;
+    font-size: var(--font-base);
+    font-weight: 500;
+    z-index: 9999;
+    box-shadow: var(--shadow-lg);
+    animation: slideIn 0.3s ease;
+}
+
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+.toast.warning { background: var(--warning); }
+.toast.info { background: var(--secondary); }
+
+@keyframes slideIn {
+    from { transform: translateX(-50%) translateY(-20px); opacity: 0; }
+    to { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+
+/* 提醒弹窗特殊样式 */
+.alert-modal .modal-content {
+    max-width: 420px;
+}
+
+.alert-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+}
+
+.alert-icon.deal {
+    color: var(--success);
+}
+
+.alert-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.alert-message {
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.price-highlight {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 12px 0;
+}
+
+/* ========== 内置浏览器弹窗 ========== */
+.browser-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    z-index: 20000;
+    flex-direction: column;
+}
+
+.browser-modal.show {
+    display: flex;
+}
+
+.browser-header {
+    background: #1a1a1a;
+    color: white;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #333;
+}
+
+.browser-nav-btn {
+    background: #333;
+    border: none;
+    color: white;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.browser-nav-btn:hover:not(:disabled) {
+    background: #444;
+}
+
+.browser-nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.browser-address-bar {
+    flex: 1;
+    background: #2a2a2a;
+    border: 1px solid #444;
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: #aaa;
+    font-family: monospace;
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.browser-close-btn {
+    background: #dc2626;
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.browser-close-btn:hover {
+    background: #b91c1c;
+}
+
+.browser-container {
+    flex: 1;
+    position: relative;
+    background: white;
+}
+
+.browser-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.browser-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: #666;
+}
+
+.browser-loading i {
+    font-size: 48px;
+    margin-bottom: 16px;
+    color: var(--primary);
+}
+
+/* ========== 批量选择弹窗样式 ========== */
+.batch-select-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 15000;
+    padding: 20px;
+}
+
+.batch-select-content {
+    background: white;
+    border-radius: 16px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 80vh;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.batch-select-header {
+    background: linear-gradient(135deg, #ec4141 0%, #d62e2e 100%);
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.batch-select-header h3 {
+    margin: 0;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.batch-select-close {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.batch-select-close:hover {
+    background: rgba(255,255,255,0.3);
+}
+
+.batch-select-body {
+    padding: 20px;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.batch-select-hint {
+    margin: 0 0 16px 0;
+    color: #666;
+    font-size: 14px;
+}
+
+.batch-select-item {
+    padding: 12px 16px;
+    margin: 8px 0;
+    background: #f5f5f5;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+}
+
+.batch-select-item:hover {
+    background: #e5e5e5;
+    border-color: #ec4141;
+    transform: translateX(4px);
+}
+
+.batch-select-number {
+    background: #ec4141;
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.batch-select-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.batch-select-name {
+    font-weight: 600;
+    color: #333;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.batch-select-url {
+    font-size: 12px;
+    color: #999;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.batch-select-arrow {
+    color: #999;
+    font-size: 14px;
+}
+
+.batch-select-footer {
+    padding: 16px 20px;
+    background: #f8f8f8;
+    border-top: 1px solid #e5e5e5;
+    text-align: center;
+    color: #999;
+    font-size: 13px;
+}
+
+/* 响应式 */
+@media (max-width: 1100px) {
+    .stats-bar {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .main-container {
+        grid-template-columns: 1fr;
+    }
+    .control-panel {
+        position: static;
+    }
+}
+
+@media (max-width: 600px) {
+    .stats-bar {
+        grid-template-columns: 1fr;
+    }
+    .header h1 {
+        font-size: calc(var(--font-base) + 2px);
+    }
+    .wish-grid {
+        grid-template-columns: 1fr;
+    }
+    .wish-actions {
+        flex-wrap: wrap;
+    }
+    .wish-actions button {
+        min-width: calc(50% - 4px);
+    }
+    .browser-header {
+        padding: 8px;
+    }
+    .browser-address-bar {
+        font-size: 11px;
+    }
+    .batch-select-content {
+        margin: 10px;
+        max-height: 90vh;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- 头部 -->
+<div class="header">
+    <button class="back-btn" onclick="backToMain()">
+        <i class="fas fa-arrow-left"></i>
+        <span>返回主账单</span>
+    </button>
+    <h1>
+        <i class="fas fa-gift"></i>
+        愿望清单
+    </h1>
+    <div class="header-actions">
+        <button class="back-btn" onclick="showStats()" title="统计">
+            <i class="fas fa-chart-pie"></i>
+        </button>
+    </div>
+</div>
+
+<!-- 统计栏 -->
+<div class="stats-bar">
+    <div class="stat-card total">
+        <i class="fas fa-heart"></i>
+        <div class="value" id="statTotal">0</div>
+        <div class="label">愿望总数</div>
+    </div>
+    <div class="stat-card cooling">
+        <i class="fas fa-clock"></i>
+        <div class="value" id="statCooling">0</div>
+        <div class="label">冷静期中</div>
+    </div>
+    <div class="stat-card ready">
+        <i class="fas fa-check-circle"></i>
+        <div class="value" id="statReady">0</div>
+        <div class="label">值得买</div>
+    </div>
+    <div class="stat-card saved">
+        <i class="fas fa-piggy-bank"></i>
+        <div class="value" id="statSaved">¥0</div>
+        <div class="label">累计省下</div>
+    </div>
+</div>
+
+<!-- 主内容 -->
+<div class="main-container">
+    <!-- 左侧控制面板 -->
+    <div class="control-panel">
+        <!-- 存钱能力 -->
+        <div class="save-power">
+            <h4><i class="fas fa-calculator"></i> 当前存钱能力</h4>
+            <div class="amount" id="monthlySave">计算中...</div>
+            <div class="hint">根据您的记账数据自动计算月均结余</div>
+        </div>
+
+        <h3><i class="fas fa-filter"></i> 筛选状态</h3>
+        <div class="filter-tabs">
+            <div class="filter-tab active" onclick="setFilter('all')">
+                <span><i class="fas fa-th-large"></i> 全部愿望</span>
+                <span class="count" id="countAll">0</span>
+            </div>
+            <div class="filter-tab" onclick="setFilter('cooling')">
+                <span><i class="fas fa-hourglass-half"></i> 冷静期中</span>
+                <span class="count" id="countCooling">0</span>
+            </div>
+            <div class="filter-tab" onclick="setFilter('ready')">
+                <span><i class="fas fa-check-circle"></i> 值得买</span>
+                <span class="count" id="countReady">0</span>
+            </div>
+            <div class="filter-tab" onclick="setFilter('bought')">
+                <span><i class="fas fa-shopping-bag"></i> 已实现</span>
+                <span class="count" id="countBought">0</span>
+            </div>
+            <div class="filter-tab" onclick="setFilter('givenup')">
+                <span><i class="fas fa-times-circle"></i> 已放弃</span>
+                <span class="count" id="countGivenup">0</span>
+            </div>
+        </div>
+
+        <button class="add-btn" onclick="openModal()">
+            <i class="fas fa-plus"></i>
+            添加新愿望
+        </button>
+        
+        <button class="batch-open-btn" id="batchOpenBtn" onclick="batchOpenLinks()">
+            <i class="fas fa-external-link-alt"></i>
+            批量打开所有链接
+        </button>
+    </div>
+
+    <!-- 愿望列表 -->
+    <div class="wish-grid" id="wishList">
+        <!-- 动态生成 -->
+    </div>
+</div>
+
+<!-- 添加/编辑弹窗 -->
+<div class="modal" id="wishModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-gift"></i> <span id="modalTitle">添加愿望</span></h3>
+            <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>愿望名称 *</label>
+                <input type="text" id="wishName" placeholder="例如：iPhone 15 Pro">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>当前价格 (¥) *</label>
+                    <input type="number" id="wishPrice" placeholder="7999" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>优先级</label>
+                    <select id="wishPriority">
+                        <option value="high">🔥 高 - 非常想要</option>
+                        <option value="medium" selected>⭐ 中 - 比较想要</option>
+                        <option value="low">💤 低 - 可有可无</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- 价格历史记录 -->
+            <div id="priceHistorySection" style="display: none;">
+                <div class="price-history">
+                    <h4><i class="fas fa-history"></i> 价格变动记录</h4>
+                    <div id="priceHistoryList"></div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>分类（同步主账单）</label>
+                    <select id="wishCategory"></select>
+                </div>
+                <div class="form-group">
+                    <label>冷静期</label>
+                    <select id="coolingDays">
+                        <option value="0">🚀 立即购买（无冷静期）</option>
+                        <option value="1">⏰ 1天</option>
+                        <option value="3">⏰ 3天</option>
+                        <option value="7" selected>⏰ 7天（推荐）</option>
+                        <option value="14">⏰ 14天</option>
+                        <option value="30">⏰ 30天</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- 心理价位设置 -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label>心理价位 (¥) <small style="color: var(--text-tertiary);">降价到此价格会提醒</small></label>
+                    <input type="number" id="targetPrice" placeholder="例如：400" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>商品链接</label>
+                    <input type="url" id="wishLink" placeholder="https://..." onchange="validateLink(this.value)">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>备注</label>
+                <textarea id="wishNote" placeholder="为什么想要这个？有什么替代方案？"></textarea>
+            </div>
+            <div class="form-group">
+                <label>图片</label>
+                <div class="image-upload" onclick="document.getElementById('wishImage').click()">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <div>点击上传图片或截图</div>
+                </div>
+                <input type="file" id="wishImage" accept="image/*" style="display:none" onchange="previewImage(this)">
+                <div class="image-preview" id="imagePreview">
+                    <img src="" alt="预览" id="previewImg">
+                    <button class="remove-img" onclick="removeImage()"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeModal()">取消</button>
+            <button class="btn-save" onclick="saveWish()">保存愿望</button>
+        </div>
+    </div>
+</div>
+
+<!-- 快速更新价格弹窗 -->
+<div class="modal" id="priceUpdateModal">
+    <div class="modal-content" style="max-width: 400px;">
+        <div class="modal-header">
+            <h3><i class="fas fa-tag"></i> 更新价格</h3>
+            <button class="modal-close" onclick="closePriceModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>商品名称</label>
+                <div id="updateWishName" style="font-weight: 600; color: var(--text-primary); padding: 8px 0;"></div>
+            </div>
+            <div class="form-group">
+                <label>原价格</label>
+                <div id="updateOldPrice" style="color: var(--text-tertiary); text-decoration: line-through;"></div>
+            </div>
+            <div class="form-group">
+                <label>新价格 (¥) *</label>
+                <input type="number" id="updateNewPrice" placeholder="输入新价格" step="0.01">
+            </div>
+            <div class="form-group">
+                <label>变动原因 <small style="color: var(--text-tertiary);">选填</small></label>
+                <input type="text" id="updateReason" placeholder="例如：双11促销、涨价了...">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closePriceModal()">取消</button>
+            <button class="btn-save" onclick="confirmPriceUpdate()">确认更新</button>
+        </div>
+    </div>
+</div>
+
+<!-- 设置心理价位弹窗 -->
+<div class="modal" id="targetPriceModal">
+    <div class="modal-content" style="max-width: 400px;">
+        <div class="modal-header">
+            <h3><i class="fas fa-bell"></i> 设置心理价位</h3>
+            <button class="modal-close" onclick="closeTargetModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>商品名称</label>
+                <div id="targetWishName" style="font-weight: 600; color: var(--text-primary); padding: 8px 0;"></div>
+            </div>
+            <div class="form-group">
+                <label>当前价格</label>
+                <div id="targetCurrentPrice" style="font-size: 18px; font-weight: 700; color: var(--primary);"></div>
+            </div>
+            <div class="form-group">
+                <label>心理价位 (¥) * <small style="color: var(--text-tertiary);">降价到此价格会收到提醒</small></label>
+                <input type="number" id="setTargetPrice" placeholder="例如：400" step="0.01">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeTargetModal()">取消</button>
+            <button class="btn-save" onclick="confirmSetTarget()">设置提醒</button>
+        </div>
+    </div>
+</div>
+
+<!-- 购买确认弹窗 -->
+<div class="modal" id="buyModal">
+    <div class="modal-content" style="max-width: 400px;">
+        <div class="modal-header">
+            <h3><i class="fas fa-shopping-cart"></i> 确认购买</h3>
+            <button class="modal-close" onclick="closeBuyModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" style="text-align: center; padding: 30px;">
+            <i class="fas fa-check-circle" style="font-size: 48px; color: var(--success); margin-bottom: 16px;"></i>
+            <h4 style="margin-bottom: 8px; color: var(--text-primary);">确定要购买这个愿望吗？</h4>
+            <p style="color: var(--text-secondary); margin-bottom: 20px;">购买后将自动添加到您的记账记录中</p>
+            <div style="background: var(--bg-hover); padding: 16px; border-radius: var(--radius-md); margin-bottom: 20px;">
+                <div style="font-size: calc(var(--font-base) + 2px); font-weight: 600; margin-bottom: 4px;" id="buyWishName">--</div>
+                <div style="font-size: calc(var(--font-base) + 4px); color: var(--primary); font-weight: 700;" id="buyWishPrice">¥0</div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeBuyModal()">再想想</button>
+            <button class="btn-save" onclick="confirmBuy()">确认购买</button>
+        </div>
+    </div>
+</div>
+
+<!-- 降价提醒弹窗 -->
+<div class="modal alert-modal" id="dealAlertModal">
+    <div class="modal-content">
+        <div class="modal-body" style="text-align: center; padding: 30px;">
+            <div class="alert-icon deal">
+                <i class="fas fa-bolt"></i>
+            </div>
+            <div class="alert-title" id="dealAlertTitle">🎉 宝贝大跳价！</div>
+            <div class="alert-message" id="dealAlertMessage"></div>
+            <div class="price-highlight" id="dealAlertPrice"></div>
+            <div style="display: flex; gap: 12px; margin-top: 20px;">
+                <button class="btn-cancel" onclick="closeDealAlert()" style="flex: 1;">稍后再说</button>
+                <button class="btn-save" onclick="openLinkFromAlert()" style="flex: 1;">
+                    <i class="fas fa-external-link-alt"></i> 立即查看
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 内置浏览器弹窗 -->
+<div class="browser-modal" id="browserModal">
+    <div class="browser-header">
+        <button class="browser-nav-btn" id="browserBackBtn" onclick="browserGoBack()" disabled title="返回">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+        <button class="browser-nav-btn" onclick="browserGoForward()" disabled title="前进">
+            <i class="fas fa-arrow-right"></i>
+        </button>
+        <button class="browser-nav-btn" onclick="browserRefresh()" title="刷新">
+            <i class="fas fa-sync-alt"></i>
+        </button>
+        <div class="browser-address-bar" id="browserAddressBar">
+            正在加载...
+        </div>
+        <button class="browser-nav-btn" onclick="copyBrowserUrl()" title="复制链接">
+            <i class="fas fa-copy"></i>
+        </button>
+        <button class="browser-close-btn" onclick="closeBrowserModal()">
+            <i class="fas fa-times"></i> 关闭
+        </button>
+    </div>
+    <div class="browser-container" id="browserContainer">
+        <div class="browser-loading" id="browserLoading">
+            <i class="fas fa-spinner fa-spin"></i>
+            <div>正在加载页面...</div>
+        </div>
+        <iframe class="browser-iframe" id="browserIframe" sandbox="allow-same-origin allow-scripts allow-popups allow-forms"></iframe>
+    </div>
+</div>
+
+<!-- 批量选择弹窗容器（动态生成） -->
+<div id="batchSelectContainer"></div>
+
+<script>
+// ========== 数据存储键名 ==========
+const WISHLIST_KEY = 'accountingWishlist_v2';
+const LEDGER_KEY = 'accountingLedgers';
+const CUR_LEDGER_KEY = 'currentLedger';
+const CAT_KEY = 'accountingCategories';
+
+// ========== 全局状态 ==========
+let wishes = [];
+let currentFilter = 'all';
+let editingId = null;
+let buyingId = null;
+let updatingPriceId = null;
+let settingTargetId = null;
+let tempImage = null;
+let alertWishId = null;
+
+// ========== 初始化 ==========
+async function init() {
+    loadWishes();
+    migrateOldData();
+    loadCategories();
+    calculateSavePower();
+    render();
+    updateStats();
+    checkTargetPrices();
+    updateBatchButtonState();
+}
+
+// 数据迁移
+function migrateOldData() {
+    let needSave = false;
+    wishes.forEach(w => {
+        if (!w.priceHistory) {
+            w.priceHistory = [{
+                price: toNumber(w.price),
+                date: w.createdAt || Date.now(),
+                reason: '初始价格'
+            }];
+            needSave = true;
+        }
+        if (w.targetPrice === undefined) {
+            w.targetPrice = null;
+        }
+        if (!w.status) { w.status = 'ready'; needSave = true; }
+        if (!w.priority) { w.priority = 'medium'; needSave = true; }
+        if (!w.createdAt) { w.createdAt = Date.now(); needSave = true; }
+        if (w.id === undefined || w.id === null) { w.id = uuid(); needSave = true; }
+    });
+    if (needSave) saveWishes();
+}
+
+// ========== 实时同步分类 ==========
+function loadCategories() {
+    const categories = safeParse(localStorage.getItem(CAT_KEY), ['餐饮', '交通', '购物', '工资', '理财', '其他']);
+    const select = document.getElementById('wishCategory');
+    select.innerHTML = '';
+    (Array.isArray(categories) ? categories : []).forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat;
+        option.textContent = cat;
+        select.appendChild(option);
+    });
+}
+
+// ========== 数据操作 ==========
+function loadWishes() {
+    wishes = safeParse(localStorage.getItem(WISHLIST_KEY), []);
+    if (!Array.isArray(wishes)) wishes = [];
+    wishes.forEach(w => {
+        if (!w || typeof w !== 'object') return;
+        if (w.imageData && !w.imageUrl) w.imageUrl = w.imageData;
+    });
+}
+
+function saveWishes() {
+    localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishes));
+}
+
+// ========== 计算存钱能力 ==========
+function calculateSavePower() {
+    const ledgers = (window.readLedgers ? window.readLedgers() : safeParse(localStorage.getItem(LEDGER_KEY), { '总账单': [] }));
+    const currentLedger = localStorage.getItem(CUR_LEDGER_KEY) || '总账单';
+    const records = ledgers && Array.isArray(ledgers[currentLedger]) ? ledgers[currentLedger] : [];
+    
+    if (records.length === 0) {
+        document.getElementById('monthlySave').textContent = '暂无数据';
+        return 0;
+    }
+    
+    const months = new Set();
+    let totalIncome = 0, totalExpense = 0;
+    
+    records.forEach(r => {
+        const d = new Date(r.date);
+        months.add(`${d.getFullYear()}-${d.getMonth() + 1}`);
+        if (r.type === '收入') totalIncome += toNumber(r.amount);
+        else totalExpense += toNumber(r.amount);
+    });
+    
+    const monthCount = months.size || 1;
+    const avgSave = (totalIncome - totalExpense) / monthCount;
+    
+    const el = document.getElementById('monthlySave');
+    if (avgSave <= 0) {
+        el.textContent = `每月净支出 ¥${Math.abs(avgSave).toFixed(0)}`;
+        el.style.color = '#dc2626';
+    } else {
+        el.textContent = `每月可存 ¥${avgSave.toFixed(0)}`;
+        el.style.color = '#92400e';
+    }
+    
+    return avgSave;
+}
+
+// ========== 渲染 ==========
+function render() {
+    const container = document.getElementById('wishList');
+    let filtered = [...wishes];
+    
+    if (currentFilter !== 'all') {
+        filtered = wishes.filter(w => w.status === currentFilter);
+    }
+    
+    filtered.sort((a, b) => {
+        const priorityMap = { high: 3, medium: 2, low: 1 };
+        const pa = priorityMap[a.priority] || 2;
+        const pb = priorityMap[b.priority] || 2;
+        if (pb !== pa) return pb - pa;
+        return Number(b.createdAt || 0) - Number(a.createdAt || 0);
+    });
+    
+    if (filtered.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-box-open"></i>
+                <h3>${getEmptyText()}</h3>
+                <p>点击左侧"添加新愿望"开始记录吧</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = filtered.map(wish => renderWishCard(wish)).join('');
+}
+
+function getEmptyText() {
+    const texts = {
+        all: '还没有愿望',
+        cooling: '没有冷静期中的愿望',
+        ready: '没有待购买的愿望',
+        bought: '还没有实现的愿望',
+        givenup: '没有放弃的愿望'
+    };
+    return texts[currentFilter] || '暂无数据';
+}
+
+function safeWishImage(url) {
+    const value = String(url || '');
+    if (value.startsWith('data:image/') || value.startsWith('/media/data/')) return value;
+    if (/^https?:\/\//i.test(value)) return value;
+    return '';
+}
+
+function renderWishCard(wish) {
+    const avgSave = calculateSavePower();
+    const daysNeeded = avgSave > 0 ? Math.ceil(wish.price / (avgSave / 30)) : Infinity;
+    const daysLeft = getDaysLeft(wish);
+    const canBuy = wish.status === 'ready';
+    const isCooling = wish.status === 'cooling';
+    const noCooling = !wish.coolingDays;
+    
+    let progressPercent = 0;
+    let progressText = '';
+    
+    if (wish.status === 'bought') {
+        progressPercent = 100;
+        progressText = '已实现';
+    } else if (wish.status === 'givenup') {
+        progressPercent = 0;
+        progressText = '已放弃';
+    } else if (avgSave <= 0) {
+        progressPercent = 0;
+        progressText = '需先扭亏为盈';
+    } else {
+        progressPercent = Math.min((avgSave / 30) * 30 / wish.price * 100, 100);
+        if (daysNeeded === Infinity) {
+            progressText = '无法计算';
+        } else if (daysNeeded <= 30) {
+            progressText = `还需 ${daysNeeded} 天`;
+        } else {
+            progressText = `还需 ${(daysNeeded / 30).toFixed(1)} 个月`;
+        }
+    }
+    
+    const priorityText = { high: '高优先级', medium: '中优先级', low: '低优先级' };
+    const statusConfig = {
+        cooling: { text: noCooling ? '等待中' : '冷静期中', class: 'cooling', icon: 'fa-hourglass-half' },
+        ready: { text: '值得买', class: 'ready', icon: 'fa-check-circle' },
+        bought: { text: '已实现', class: 'bought', icon: 'fa-check' },
+        givenup: { text: '已放弃', class: 'givenup', icon: 'fa-times' }
+    };
+    const status = statusConfig[wish.status] || statusConfig.ready;
+    
+    let coolingText = '';
+    if (wish.coolingDays === 0) {
+        coolingText = '无冷静期';
+    } else {
+        coolingText = `还剩 ${daysLeft} 天`;
+    }
+    
+    let priceChangeHtml = '';
+    let priceChangeBadge = '';
+    if (wish.priceHistory && wish.priceHistory.length > 1) {
+        const originalPrice = wish.priceHistory[0].price;
+        const currentPrice = wish.price;
+        const diff = currentPrice - originalPrice;
+        const percent = ((diff / originalPrice) * 100).toFixed(1);
+        
+        if (diff > 0) {
+            priceChangeHtml = `<div class="price-change-info up"><i class="fas fa-arrow-up"></i> 较原价上涨 ¥${toNumber(diff).toFixed(2)} (${percent}%)</div>`;
+            priceChangeBadge = `<div class="price-change-badge up"><i class="fas fa-arrow-up"></i> +${percent}%</div>`;
+        } else if (diff < 0) {
+            priceChangeHtml = `<div class="price-change-info down"><i class="fas fa-arrow-down"></i> 较原价下降 ¥${Math.abs(toNumber(diff)).toFixed(2)} (${percent}%)</div>`;
+            priceChangeBadge = `<div class="price-change-badge down"><i class="fas fa-arrow-down"></i> ${percent}%</div>`;
+        }
+    }
+    
+    let targetAlertHtml = '';
+    if (wish.targetPrice && wish.price > wish.targetPrice) {
+        const diff = wish.price - wish.targetPrice;
+        targetAlertHtml = `
+            <div class="target-price-alert">
+                <i class="fas fa-bell"></i>
+                <span>距心理价位还差 ¥${toNumber(diff).toFixed(0)}</span>
+            </div>
+        `;
+    } else if (wish.targetPrice && wish.price <= wish.targetPrice) {
+        targetAlertHtml = `
+            <div class="target-price-alert" style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); border-color: #10b981; color: #065f46;">
+                <i class="fas fa-check-circle" style="color: #10b981;"></i>
+                <span>🎉 已达心理价位！当前 ¥${toNumber(wish.price).toFixed(0)} ≤ 目标 ¥${toNumber(wish.targetPrice).toFixed(0)}</span>
+            </div>
+        `;
+    }
+    
+    let actionButtons = '';
+    if (wish.status === 'ready') {
+        actionButtons = `
+            <button class="btn-buy" onclick="openBuyModal('${escapeHtml(String(wish.id))}')">
+                <i class="fas fa-shopping-cart"></i> 购买
+            </button>
+        `;
+    } else if (wish.status === 'cooling') {
+        actionButtons = `
+            <button class="btn-buy" disabled>
+                <i class="fas ${noCooling ? 'fa-clock' : 'fa-lock'}"></i> ${noCooling ? '等待解锁' : '锁定中'}
+            </button>
+        `;
+    } else {
+        actionButtons = `
+            <button class="btn-buy" disabled style="opacity: 0.5;">
+                <i class="fas fa-check"></i> ${wish.status === 'bought' ? '已购买' : '已放弃'}
+            </button>
+        `;
+    }
+    
+    let linkButtons = '';
+    if (wish.link) {
+        linkButtons = `
+            <button class="btn-link" onclick="openWishLink('${escapeHtml(String(wish.id))}')">
+                <i class="fas fa-external-link-alt"></i> 查看
+            </button>
+        `;
+    }
+    
+    return `
+        <div class="wish-card ${wish.status}">
+            <div class="wish-image">
+                ${wish.imageUrl ? 
+                    `<img src="${safeWishImage(wish.imageUrl)}" alt="${escapeHtml(wish.name)}">` : 
+                    `<i class="fas fa-gift placeholder"></i>`
+                }
+                ${isCooling ? `
+                    <div class="cooling-overlay">
+                        <i class="fas ${noCooling ? 'fa-rocket' : 'fa-clock'}"></i>
+                        <div class="days">${coolingText}</div>
+                        <div style="font-size: 12px;">${noCooling ? '立即可以购买' : '冷静期中'}</div>
+                    </div>
+                ` : ''}
+                ${priceChangeBadge}
+            </div>
+            <div class="wish-content">
+                <div class="wish-header">
+                    <div class="wish-name">${escapeHtml(wish.name)}</div>
+                    <span class="wish-priority ${wish.priority}">${priorityText[wish.priority]}</span>
+                </div>
+                
+                <div class="wish-price-section">
+                    <div class="wish-price-main">
+                        <span class="wish-price-current">¥${toNumber(wish.price).toFixed(2)}</span>
+                        ${wish.priceHistory && wish.priceHistory.length > 1 ? 
+                            `<span class="wish-price-original">¥${toNumber(wish.priceHistory[0].price).toFixed(2)}</span>` : ''
+                        }
+                    </div>
+                    ${priceChangeHtml}
+                </div>
+                
+                ${targetAlertHtml}
+                
+                ${wish.status !== 'bought' && wish.status !== 'givenup' ? `
+                    <div class="wish-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${progressPercent}%"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span>${progressText}</span>
+                            <span class="days-left">${avgSave > 0 ? `目标: ¥${toNumber(wish.price).toFixed(0)}` : ''}</span>
+                        </div>
+                    </div>
+                ` : ''}
+                
+                <span class="wish-status ${status.class}">
+                    <i class="fas ${status.icon}"></i> ${status.text}
+                </span>
+                
+                <div class="wish-actions">
+                    ${actionButtons}
+                    ${linkButtons}
+                    <button class="btn-price" onclick="openPriceModal('${escapeHtml(String(wish.id))}')">
+                        <i class="fas fa-sync-alt"></i> 改价
+                    </button>
+                    <button class="btn-target" onclick="openTargetModal('${escapeHtml(String(wish.id))}')">
+                        <i class="fas fa-bell"></i> 心理价
+                    </button>
+                    ${wish.status !== 'bought' && wish.status !== 'givenup' ? `
+                        <button class="btn-giveup" onclick="giveUp('${escapeHtml(String(wish.id))}')">
+                            <i class="fas fa-times"></i> 放弃
+                        </button>
+                    ` : ''}
+                    <button class="btn-delete" onclick="deleteWish('${escapeHtml(String(wish.id))}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function getDaysLeft(wish) {
+    if (wish.status !== 'cooling') return 0;
+    if (wish.coolingDays === 0) return 0;
+    const created = new Date(wish.createdAt);
+    const coolingDays = wish.coolingDays;
+    const endDate = new Date(created.getTime() + coolingDays * 24 * 60 * 60 * 1000);
+    const now = new Date();
+    const left = Math.ceil((endDate - now) / (24 * 60 * 60 * 1000));
+    return Math.max(0, left);
+}
+
+// ========== 链接操作 ==========
+function openWishLink(id) {
+    const wish = wishes.find(w => String(w.id) === String(id));
+    if (!wish || !wish.link) {
+        showToast('该愿望没有设置链接', 'warning');
+        return;
+    }
+    
+    openBrowserModal(wish.link, wish.name);
+}
+
+// ========== 内置浏览器功能 ==========
+let browserHistory = [];
+let currentHistoryIndex = -1;
+
+function openBrowserModal(url, title) {
+    if (!isValidUrl(url)) {
+        showToast('链接格式不安全或无效', 'error');
+        return;
+    }
+    const modal = document.getElementById('browserModal');
+    const iframe = document.getElementById('browserIframe');
+    const addressBar = document.getElementById('browserAddressBar');
+    const loading = document.getElementById('browserLoading');
+    
+    browserHistory = [url];
+    currentHistoryIndex = 0;
+    updateBrowserNavButtons();
+    
+    modal.classList.add('show');
+    addressBar.textContent = url;
+    
+    loading.style.display = 'block';
+    iframe.style.display = 'none';
+    
+    iframe.src = url;
+    
+    iframe.onload = function() {
+        loading.style.display = 'none';
+        iframe.style.display = 'block';
+        try {
+            const docTitle = iframe.contentDocument ? iframe.contentDocument.title : title;
+            addressBar.textContent = docTitle + ' | ' + url;
+        } catch(e) {
+            addressBar.textContent = url;
+        }
+    };
+    
+    iframe.onerror = function() {
+        loading.style.display = 'none';
+        iframe.style.display = 'block';
+        showToast('页面加载失败，请检查网络连接', 'error');
+    };
+}
+
+function closeBrowserModal() {
+    const modal = document.getElementById('browserModal');
+    const iframe = document.getElementById('browserIframe');
+    
+    modal.classList.remove('show');
+    iframe.src = 'about:blank';
+    browserHistory = [];
+    currentHistoryIndex = -1;
+}
+
+function browserGoBack() {
+    if (currentHistoryIndex > 0) {
+        currentHistoryIndex--;
+        const url = browserHistory[currentHistoryIndex];
+        document.getElementById('browserIframe').src = url;
+        document.getElementById('browserAddressBar').textContent = url;
+        updateBrowserNavButtons();
+    }
+}
+
+function browserGoForward() {
+    if (currentHistoryIndex < browserHistory.length - 1) {
+        currentHistoryIndex++;
+        const url = browserHistory[currentHistoryIndex];
+        document.getElementById('browserIframe').src = url;
+        document.getElementById('browserAddressBar').textContent = url;
+        updateBrowserNavButtons();
+    }
+}
+
+function browserRefresh() {
+    const iframe = document.getElementById('browserIframe');
+    iframe.src = iframe.src;
+}
+
+function updateBrowserNavButtons() {
+    const backBtn = document.getElementById('browserBackBtn');
+    const forwardBtn = document.querySelector('.browser-header button[title="前进"]');
+    
+    backBtn.disabled = currentHistoryIndex <= 0;
+    if (forwardBtn) forwardBtn.disabled = currentHistoryIndex >= browserHistory.length - 1;
+}
+
+function copyBrowserUrl() {
+    const url = browserHistory[currentHistoryIndex] || '';
+    if (url) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url);
+        } else {
+            const textarea = document.createElement('textarea');
+            textarea.value = url;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+        }
+        showToast('链接已复制到剪贴板', 'success');
+    }
+}
+
+// ========== 批量打开链接（新版列表选择） ==========
+function batchOpenLinks() {
+    const wishesWithLinks = wishes.filter(w => w.link && w.status !== 'bought' && w.status !== 'givenup');
+    
+    if (wishesWithLinks.length === 0) {
+        showToast('没有可打开的链接', 'warning');
+        return;
+    }
+    
+    if (wishesWithLinks.length === 1) {
+        openBrowserModal(wishesWithLinks[0].link, wishesWithLinks[0].name);
+        return;
+    }
+    
+    // 创建美观的选择弹窗
+    const container = document.getElementById('batchSelectContainer');
+    container.innerHTML = '';
+    
+    const modal = document.createElement('div');
+    modal.className = 'batch-select-modal';
+    modal.id = 'batchSelectModal';
+    
+    const listHtml = wishesWithLinks.map((w, i) => `
+        <div class="batch-select-item" onclick="selectBatchLink(${i})">
+            <span class="batch-select-number">${i + 1}</span>
+            <div class="batch-select-info">
+                <div class="batch-select-name">${escapeHtml(w.name)}</div>
+                <div class="batch-select-url">${escapeHtml(w.link.substring(0, 60))}${w.link.length > 60 ? '...' : ''}</div>
+            </div>
+            <i class="fas fa-chevron-right batch-select-arrow"></i>
+        </div>
+    `).join('');
+    
+    modal.innerHTML = `
+        <div class="batch-select-content">
+            <div class="batch-select-header">
+                <h3><i class="fas fa-list"></i> 选择要打开的商品</h3>
+                <button class="batch-select-close" onclick="closeBatchModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="batch-select-body">
+                <p class="batch-select-hint">
+                    共有 <strong style="color: #ec4141;">${wishesWithLinks.length}</strong> 个商品链接，点击选择要查看的商品：
+                </p>
+                ${listHtml}
+            </div>
+            <div class="batch-select-footer">
+                <i class="fas fa-info-circle"></i> 提示：建议逐个查看，避免打开过多页面
+            </div>
+        </div>
+    `;
+    
+    container.appendChild(modal);
+    
+    // 保存数据供选择使用
+    window._batchWishes = wishesWithLinks;
+}
+
+// 选择链接
+function selectBatchLink(index) {
+    if (window._batchWishes && window._batchWishes[index]) {
+        const wish = window._batchWishes[index];
+        closeBatchModal();
+        openBrowserModal(wish.link, wish.name);
+    }
+}
+
+// 关闭批量选择弹窗
+function closeBatchModal() {
+    const container = document.getElementById('batchSelectContainer');
+    container.innerHTML = '';
+    window._batchWishes = null;
+}
+
+function updateBatchButtonState() {
+    const btn = document.getElementById('batchOpenBtn');
+    const hasLinks = wishes.some(w => w.link && w.status !== 'bought' && w.status !== 'givenup');
+    btn.disabled = !hasLinks;
+    if (!hasLinks) {
+        btn.style.opacity = '0.5';
+        btn.style.cursor = 'not-allowed';
+    } else {
+        btn.style.opacity = '1';
+        btn.style.cursor = 'pointer';
+    }
+}
+
+// ========== 筛选 ==========
+function setFilter(filter, el) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    const target = el || Array.from(document.querySelectorAll('.filter-tab')).find(tab => (tab.getAttribute('onclick') || '').includes("'" + filter + "'"));
+    if (target) target.classList.add('active');
+    render();
+}
+
+// ========== 弹窗操作 ==========
+function openModal(id = null) {
+    loadCategories();
+    
+    editingId = id;
+    document.getElementById('modalTitle').textContent = id ? '编辑愿望' : '添加愿望';
+    
+    document.getElementById('priceHistorySection').style.display = 'none';
+    document.getElementById('priceHistoryList').innerHTML = '';
+    
+    if (id) {
+        const wish = wishes.find(w => String(w.id) === String(id));
+        if (!wish) { showToast('愿望不存在', 'error'); return; }
+        document.getElementById('wishName').value = wish.name;
+        document.getElementById('wishPrice').value = wish.price;
+        document.getElementById('wishPriority').value = wish.priority;
+        const catSelect = document.getElementById('wishCategory');
+        catSelect.value = wish.category;
+        if (catSelect.value !== wish.category && wish.category) {
+            const option = document.createElement('option');
+            option.value = wish.category;
+            option.textContent = wish.category + '（旧分类）';
+            catSelect.appendChild(option);
+            catSelect.value = wish.category;
+        }
+        document.getElementById('coolingDays').value = wish.coolingDays || 7;
+        document.getElementById('wishLink').value = wish.link || '';
+        document.getElementById('wishNote').value = wish.note || '';
+        document.getElementById('targetPrice').value = wish.targetPrice || '';
+        tempImage = wish.imageUrl || null;
+        if (tempImage) {
+            document.getElementById('previewImg').src = tempImage;
+            document.getElementById('imagePreview').classList.add('show');
+        }
+        
+        if (wish.priceHistory && wish.priceHistory.length > 0) {
+            document.getElementById('priceHistorySection').style.display = 'block';
+            renderPriceHistory(wish.priceHistory);
+        }
+    } else {
+        clearForm();
+    }
+    
+    document.getElementById('wishModal').classList.add('show');
+}
+
+function renderPriceHistory(history) {
+    const container = document.getElementById('priceHistoryList');
+    const reversed = [...history].reverse();
+    
+    container.innerHTML = reversed.map((item, index) => {
+        let changeIcon = '';
+        let priceClass = '';
+        
+        if (index < reversed.length - 1) {
+            const prevPrice = reversed[index + 1].price;
+            if (item.price > prevPrice) {
+                changeIcon = '<i class="fas fa-arrow-up" style="color: #dc2626;"></i>';
+                priceClass = 'up';
+            } else if (item.price < prevPrice) {
+                changeIcon = '<i class="fas fa-arrow-down" style="color: #059669;"></i>';
+                priceClass = 'down';
+            }
+        }
+        
+        return `
+            <div class="price-history-item">
+                <span class="date">${formatDate(item.date)} ${changeIcon}</span>
+                <span class="price ${priceClass}">¥${toNumber(item.price).toFixed(2)}</span>
+            </div>
+        `;
+    }).join('');
+}
+
+function formatDate(timestamp) {
+    const d = new Date(timestamp);
+    return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+function closeModal() {
+    document.getElementById('wishModal').classList.remove('show');
+    clearForm();
+    editingId = null;
+    tempImage = null;
+}
+
+function clearForm() {
+    tempImage = null;
+    document.getElementById('wishName').value = '';
+    document.getElementById('wishPrice').value = '';
+    document.getElementById('wishPriority').value = 'medium';
+    document.getElementById('coolingDays').value = '7';
+    document.getElementById('wishLink').value = '';
+    document.getElementById('wishNote').value = '';
+    document.getElementById('targetPrice').value = '';
+    document.getElementById('imagePreview').classList.remove('show');
+    document.getElementById('previewImg').src = '';
+    document.getElementById('wishImage').value = '';
+    document.getElementById('priceHistorySection').style.display = 'none';
+}
+
+function previewImage(input) {
+    const file = input.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+            const maxSide = 900;
+            let w = img.width, h = img.height;
+            if (w > maxSide || h > maxSide) {
+                const scale = Math.min(maxSide / w, maxSide / h);
+                w = Math.round(w * scale);
+                h = Math.round(h * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            tempImage = canvas.toDataURL('image/jpeg', 0.82);
+            document.getElementById('previewImg').src = tempImage;
+            document.getElementById('imagePreview').classList.add('show');
+        };
+        img.onerror = function() { showToast('图片读取失败', 'error'); };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function removeImage() {
+    tempImage = null;
+    document.getElementById('imagePreview').classList.remove('show');
+    document.getElementById('previewImg').src = '';
+    document.getElementById('wishImage').value = '';
+}
+
+// ========== 价格更新弹窗 ==========
+function openPriceModal(id) {
+    updatingPriceId = id;
+    const wish = wishes.find(w => String(w.id) === String(id));
+    
+    document.getElementById('updateWishName').textContent = wish.name;
+    document.getElementById('updateOldPrice').textContent = `¥${toNumber(wish.price).toFixed(2)}`;
+    document.getElementById('updateNewPrice').value = '';
+    document.getElementById('updateReason').value = '';
+    
+    document.getElementById('priceUpdateModal').classList.add('show');
+}
+
+function closePriceModal() {
+    document.getElementById('priceUpdateModal').classList.remove('show');
+    updatingPriceId = null;
+}
+
+function confirmPriceUpdate() {
+    if (!updatingPriceId) return;
+    
+    const newPrice = parseFloat(document.getElementById('updateNewPrice').value);
+    const reason = document.getElementById('updateReason').value.trim() || '手动更新';
+    
+    if (!newPrice || newPrice <= 0) {
+        showToast('请输入有效的价格', 'error');
+        return;
+    }
+    
+    const wish = wishes.find(w => String(w.id) === String(updatingPriceId));
+    const oldPrice = wish.price;
+    
+    wish.price = newPrice;
+    if (!wish.priceHistory) {
+        wish.priceHistory = [{ price: oldPrice, date: wish.createdAt || Date.now(), reason: '初始价格' }];
+    }
+    wish.priceHistory.push({
+        price: newPrice,
+        date: Date.now(),
+        reason: reason
+    });
+    
+    if (wish.targetPrice && newPrice <= wish.targetPrice && oldPrice > wish.targetPrice) {
+        showDealAlert(wish, newPrice);
+    }
+    
+    saveWishes();
+    closePriceModal();
+    render();
+    updateStats();
+    
+    const diff = newPrice - oldPrice;
+    if (diff < 0) {
+        showToast(`价格已更新，降价 ¥${Math.abs(toNumber(diff)).toFixed(2)}！`, 'success');
+    } else if (diff > 0) {
+        showToast(`价格已更新，涨价 ¥${toNumber(diff).toFixed(2)}`, 'warning');
+    } else {
+        showToast('价格已更新', 'success');
+    }
+}
+
+// ========== 心理价位弹窗 ==========
+function openTargetModal(id) {
+    settingTargetId = id;
+    const wish = wishes.find(w => String(w.id) === String(id));
+    
+    document.getElementById('targetWishName').textContent = wish.name;
+    document.getElementById('targetCurrentPrice').textContent = `¥${toNumber(wish.price).toFixed(2)}`;
+    document.getElementById('setTargetPrice').value = wish.targetPrice || '';
+    
+    document.getElementById('targetPriceModal').classList.add('show');
+}
+
+function closeTargetModal() {
+    document.getElementById('targetPriceModal').classList.remove('show');
+    settingTargetId = null;
+}
+
+function confirmSetTarget() {
+    if (!settingTargetId) return;
+    
+    const targetPrice = parseFloat(document.getElementById('setTargetPrice').value);
+    
+    if (!targetPrice || targetPrice <= 0) {
+        showToast('请输入有效的心理价位', 'error');
+        return;
+    }
+    
+    const wish = wishes.find(w => String(w.id) === String(settingTargetId));
+    wish.targetPrice = targetPrice;
+    
+    saveWishes();
+    closeTargetModal();
+    render();
+    
+    if (wish.price <= targetPrice) {
+        showToast('🎉 当前价格已低于心理价位！', 'success');
+    } else {
+        showToast(`心理价位已设置为 ¥${toNumber(targetPrice).toFixed(2)}，降价时会提醒您`, 'success');
+    }
+}
+
+// ========== 降价提醒 ==========
+function showDealAlert(wish, currentPrice) {
+    alertWishId = wish.id;
+    document.getElementById('dealAlertTitle').textContent = '🎉 宝贝大跳价，手慢无！';
+    const original = wish.priceHistory && wish.priceHistory[0] ? toNumber(wish.priceHistory[0].price) : toNumber(wish.price);
+    const drop = Math.max(0, original - toNumber(currentPrice));
+    document.getElementById('dealAlertMessage').innerHTML = `
+        <strong>${escapeHtml(wish.name)}</strong><br>
+        当前价格 ¥${toNumber(currentPrice).toFixed(2)} 已低于您设置的心理价位 ¥${toNumber(wish.targetPrice).toFixed(2)}<br>
+        降幅高达 ¥${drop.toFixed(2)}！
+    `;
+    document.getElementById('dealAlertPrice').textContent = `¥${toNumber(currentPrice).toFixed(2)}`;
+    document.getElementById('dealAlertModal').classList.add('show');
+}
+
+function closeDealAlert() {
+    document.getElementById('dealAlertModal').classList.remove('show');
+    alertWishId = null;
+}
+
+function openLinkFromAlert() {
+    if (alertWishId) {
+        const wish = wishes.find(w => String(w.id) === String(alertWishId));
+        if (wish && wish.link) {
+            openBrowserModal(wish.link, wish.name);
+        }
+        closeDealAlert();
+    }
+}
+
+function checkTargetPrices() {
+    wishes.forEach(wish => {
+        if (wish.targetPrice && wish.price <= wish.targetPrice && wish.status !== 'bought' && wish.status !== 'givenup') {
+            if (wish.lastAlertedPrice === wish.price) return;
+            wish.lastAlertedPrice = wish.price;
+            saveWishes();
+            setTimeout(() => {
+                showDealAlert(wish, wish.price);
+            }, 1000);
+        }
+    });
+}
+
+// ========== 保存愿望 ==========
+async function saveWish() {
+    const name = document.getElementById('wishName').value.trim();
+    const price = parseFloat(document.getElementById('wishPrice').value);
+    const priority = document.getElementById('wishPriority').value;
+    const category = document.getElementById('wishCategory').value;
+    const coolingDays = parseInt(document.getElementById('coolingDays').value) || 0;
+    const link = document.getElementById('wishLink').value.trim();
+    const note = document.getElementById('wishNote').value.trim();
+    const targetPrice = parseFloat(document.getElementById('targetPrice').value) || null;
+    
+    if (!name) return showToast('请输入愿望名称', 'error');
+    if (!price || price <= 0) return showToast('请输入有效的价格', 'error');
+    
+    if (link && !isValidUrl(link)) {
+        return showToast('请输入有效的商品链接（以 http:// 或 https:// 开头）', 'error');
+    }
+    
+    const initialStatus = coolingDays === 0 ? 'ready' : 'cooling';
+    const statusText = coolingDays === 0 ? '可以立即购买' : `${coolingDays}天后可购买`;
+    let imageUrl = tempImage;
+    if (imageUrl && imageUrl.startsWith('data:')) {
+        imageUrl = (await saveDataUrl(imageUrl, 'wishlist')) || imageUrl;
+    }
+    
+    if (editingId) {
+        const index = wishes.findIndex(w => String(w.id) === String(editingId));
+        if (index < 0) { showToast('愿望不存在', 'error'); return; }
+        const oldWish = wishes[index];
+        let newStatus = oldWish.status;
+        if (newStatus === 'cooling') {
+            const end = Number(oldWish.createdAt || 0) + coolingDays * 86400000;
+            if (coolingDays === 0 || Date.now() >= end) newStatus = 'ready';
+        }
+        wishes[index] = {
+            ...oldWish,
+            name, price, priority, category, coolingDays, link, note, targetPrice,
+            imageUrl,
+            status: newStatus,
+            updatedAt: Date.now()
+        };
+        
+        if (oldWish.price !== price) {
+            wishes[index].priceHistory = wishes[index].priceHistory || [{ price: oldWish.price, date: oldWish.createdAt, reason: '初始价格' }];
+            wishes[index].priceHistory.push({ price, date: Date.now(), reason: '编辑更新' });
+        }
+        showToast('愿望已更新', 'success');
+    } else {
+        const wishData = {
+            id: uuid(),
+            name, price, priority, category, coolingDays, link, note, targetPrice,
+            imageUrl,
+            status: initialStatus,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            priceHistory: [{ price, date: Date.now(), reason: '初始价格' }]
+        };
+        wishes.push(wishData);
+        showToast(`愿望已添加，${statusText}`, 'success');
+    }
+    
+    saveWishes();
+    closeModal();
+    render();
+    updateStats();
+    updateBatchButtonState();
+}
+
+function isValidUrl(string) {
+    try {
+        const u = new URL(string);
+        return u.protocol === 'http:' || u.protocol === 'https:';
+    } catch (_) {
+        return false;
+    }
+}
+
+function validateLink(value) {
+    if (value && !isValidUrl(value)) {
+        showToast('链接格式不正确，请以 http:// 或 https:// 开头', 'warning');
+    }
+}
+
+// ========== 购买流程 ==========
+function openBuyModal(id) {
+    buyingId = id;
+    const wish = wishes.find(w => String(w.id) === String(id));
+    document.getElementById('buyWishName').textContent = wish.name;
+    document.getElementById('buyWishPrice').textContent = `¥${toNumber(wish.price).toFixed(2)}`;
+    document.getElementById('buyModal').classList.add('show');
+}
+
+function closeBuyModal() {
+    document.getElementById('buyModal').classList.remove('show');
+    buyingId = null;
+}
+
+function confirmBuy() {
+    if (!buyingId) return;
+    
+    const wish = wishes.find(w => String(w.id) === String(buyingId));
+    if (!wish) return;
+    
+    addToLedger(wish);
+    
+    wish.status = 'bought';
+    wish.boughtAt = Date.now();
+    saveWishes();
+    
+    showToast('购买成功！已添加到记账记录', 'success');
+    closeBuyModal();
+    render();
+    updateStats();
+    updateBatchButtonState();
+}
+
+function addToLedger(wish) {
+    if (!wish) return;
+    const ledgers = (window.readLedgers ? window.readLedgers() : safeParse(localStorage.getItem(LEDGER_KEY), { '总账单': [] }));
+    if (!ledgers || typeof ledgers !== 'object' || Array.isArray(ledgers)) return;
+    const currentLedger = localStorage.getItem(CUR_LEDGER_KEY) || '总账单';
+    
+    if (!Array.isArray(ledgers[currentLedger])) ledgers[currentLedger] = [];
+    
+    const record = {
+        id: uuid(),
+        date: localDateTimeStr(new Date()),
+        type: '支出',
+        category: wish.category || '其他',
+        amount: toNumber(wish.price),
+        description: `【愿望清单】${wish.name}${wish.note ? ' - ' + wish.note : ''}`
+    };
+    
+    ledgers[currentLedger].push(record);
+    if (window.writeLedgers) window.writeLedgers(ledgers);
+    else localStorage.setItem(LEDGER_KEY, JSON.stringify(ledgers));
+}
+
+// ========== 放弃愿望 ==========
+function giveUp(id) {
+    if (!confirm('确定要放弃这个愿望吗？\n\n克制冲动消费是很好的习惯！')) return;
+    
+    const wish = wishes.find(w => String(w.id) === String(id));
+    if (!wish) return;
+    wish.status = 'givenup';
+    wish.givenUpAt = Date.now();
+    saveWishes();
+    
+    showToast('已放弃，真棒！省下了 ¥' + toNumber(wish.price).toFixed(2), 'success');
+    render();
+    updateStats();
+    updateBatchButtonState();
+}
+
+// ========== 删除愿望 ==========
+function deleteWish(id) {
+    if (!confirm('确定要删除这个愿望？')) return;
+    wishes = wishes.filter(w => String(w.id) !== String(id));
+    saveWishes();
+    showToast('已删除', 'success');
+    render();
+    updateStats();
+    updateBatchButtonState();
+}
+
+// ========== 更新统计 ==========
+function updateStats() {
+    const stats = {
+        total: wishes.length,
+        cooling: wishes.filter(w => w.status === 'cooling').length,
+        ready: wishes.filter(w => w.status === 'ready').length,
+        bought: wishes.filter(w => w.status === 'bought').length,
+        givenup: wishes.filter(w => w.status === 'givenup').length
+    };
+    
+    const savedAmount = wishes
+        .filter(w => w.status === 'givenup')
+        .reduce((sum, w) => sum + w.price, 0);
+    
+    document.getElementById('statTotal').textContent = stats.total;
+    document.getElementById('statCooling').textContent = stats.cooling;
+    document.getElementById('statReady').textContent = stats.ready;
+    document.getElementById('statSaved').textContent = '¥' + savedAmount.toFixed(0);
+    
+    document.getElementById('countAll').textContent = stats.total;
+    document.getElementById('countCooling').textContent = stats.cooling;
+    document.getElementById('countReady').textContent = stats.ready;
+    document.getElementById('countBought').textContent = stats.bought;
+    document.getElementById('countGivenup').textContent = stats.givenup;
+}
+
+// ========== 工具函数 ==========
+function showToast(msg, type = 'success') {
+    const existing = document.querySelector('.toast');
+    if (existing) existing.remove();
+    
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => toast.remove(), 3000);
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function backToMain() {
+    window.location.href = 'index.html';
+}
+
+function showStats() {
+    const saved = wishes.filter(w => w.status === 'givenup').reduce((s, w) => s + w.price, 0);
+    const bought = wishes.filter(w => w.status === 'bought').reduce((s, w) => s + w.price, 0);
+    showToast(`累计省下 ¥${saved.toFixed(0)}，已实现愿望 ¥${bought.toFixed(0)}`, 'success');
+}
+
+// ========== 定时检查冷静期 ==========
+setInterval(() => {
+    let changed = false;
+    const now = Date.now();
+    
+    wishes.forEach(w => {
+        if (w.status === 'cooling' && w.coolingDays > 0) {
+            const daysLeft = getDaysLeft(w);
+            if (daysLeft <= 0) {
+                w.status = 'ready';
+                w.readyAt = now;
+                changed = true;
+            }
+        }
+    });
+    
+    if (changed) {
+        saveWishes();
+        render();
+        updateStats();
+        showToast('有愿望已结束冷静期，可以购买啦！', 'success');
+    }
+}, 60000);
+
+// ========== 启动 ==========
+init();
+</script>
+</body>
+</html>

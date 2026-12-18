@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>备注数据统计</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<meta http-equiv="Cache-Control" content="no-store">
+<script src="/bootstrap.js"></script>
+<script src="/bridge.js"></script>
+<script>try{if(sessionStorage.getItem('passwordVerified')!=='true'){location.replace('index.html');}}catch(e){}</script>
+<style>
+:root {
+    --primary: #ec4141;
+    --success: #10b981;
+    --danger: #ef4444;
+    --secondary: #3b82f6;
+    --bg: #f5f5f5;
+    --card: #ffffff;
+    --text: #333333;
+    --text-secondary: #666666;
+    --text-tertiary: #999999;
+    --border: #e5e5e5;
+    --shadow-sm: 0 2px 6px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+    --radius: 8px;
+    --transition: all 0.25s ease;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 16px;
+    line-height: 1.6;
+    padding-bottom: 80px;
+}
+
+/* 头部 */
+header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+header button {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--text);
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+header button:hover {
+    background: var(--primary);
+    color: white;
+}
+
+header h1 {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+/* 账本选择 */
+.ledger-select {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.ledger-select label {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.ledger-select select {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    background: var(--card);
+    cursor: pointer;
+    min-width: 120px;
+}
+
+/* 控制栏 */
+.controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 16px;
+    padding: 12px;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+}
+
+.controls input, .controls select {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    background: var(--card);
+}
+
+.controls input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.range-box {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 14px;
+}
+
+.range-box input {
+    width: 70px;
+}
+
+.btn {
+    padding: 8px 14px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #d62e2e;
+}
+
+.btn-secondary {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.btn-success {
+    background: var(--success);
+    color: white;
+}
+
+.btn-success:hover {
+    background: #059669;
+}
+
+/* 主内容区 */
+main {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.content {
+    flex: 1 1 400px;
+}
+
+/* 网格布局 */
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+@media (max-width: 900px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 卡片 */
+.card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.card h2 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 12px 16px;
+    color: white;
+}
+
+.card.exp h2 {
+    background: linear-gradient(135deg, var(--danger), #dc2626);
+}
+
+.card.inc h2 {
+    background: linear-gradient(135deg, var(--secondary), #2563eb);
+}
+
+/* 分类按钮 */
+.cat-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: none;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    text-align: left;
+}
+
+.cat-btn:hover {
+    background: #f8f8f8;
+}
+
+.cat-btn .badge {
+    background: rgba(0,0,0,0.06);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.bar {
+    height: 3px;
+    background: #e5e5e5;
+    border-radius: 2px;
+    margin-top: 6px;
+    overflow: hidden;
+}
+
+.fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+}
+
+.card.exp .fill {
+    background: var(--danger);
+}
+
+.card.inc .fill {
+    background: var(--secondary);
+}
+
+/* 列表 */
+.cat-list {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+}
+
+.cat-list.show {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.cat-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+    transition: var(--transition);
+}
+
+.cat-item:hover {
+    background: #f8f8f8;
+}
+
+.cat-item:last-child {
+    border-bottom: none;
+}
+
+.cat-item .date {
+    min-width: 100px;
+    color: var(--text-tertiary);
+    font-size: 13px;
+}
+
+.cat-item .note {
+    flex: 1;
+    font-weight: 500;
+}
+
+.cat-item .money {
+    font-weight: 600;
+    min-width: 70px;
+    text-align: right;
+}
+
+.cat-item .money.exp {
+    color: var(--danger);
+}
+
+.cat-item .money.inc {
+    color: var(--success);
+}
+
+.cat-item .fa-trash {
+    color: var(--text-tertiary);
+    cursor: pointer;
+    font-size: 13px;
+    padding: 4px;
+}
+
+.cat-item .fa-trash:hover {
+    color: var(--danger);
+}
+
+/* 侧边栏 */
+aside {
+    flex: 0 0 260px;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 16px;
+    border: 1px solid var(--border);
+}
+
+@media (max-width: 1200px) {
+    aside {
+        flex: 1 1 100%;
+    }
+}
+
+aside h3 {
+    margin-bottom: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.aside-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.aside-item:last-child {
+    border-bottom: none;
+}
+
+.aside-item span:first-child {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.aside-item .count {
+    color: var(--text-tertiary);
+    font-size: 12px;
+    margin-right: 8px;
+}
+
+.aside-item .amount {
+    font-weight: 600;
+    min-width: 70px;
+    text-align: right;
+}
+
+/* 空状态 */
+.empty {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-tertiary);
+    font-size: 14px;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #aaa;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <button onclick="history.back()" title="返回"><i class="fas fa-arrow-left"></i></button>
+    <h1>备注数据统计</h1>
+</header>
+
+<!-- 账本选择 -->
+<div class="ledger-select">
+    <label><i class="fas fa-book"></i> 选择账本：</label>
+    <select id="ledgerSelect">
+        <option value="">加载中...</option>
+    </select>
+</div>
+
+<div class="controls">
+    <input type="month" id="monthPicker">
+    <button id="btnCurrent" class="btn btn-secondary">当前月</button>
+    <button id="btnAll" class="btn btn-secondary">全部</button>
+    <input type="search" id="keyword" placeholder="搜索备注">
+    <div class="range-box">
+        <label>金额：</label>
+        <input type="number" id="minAmount" placeholder="0" min="0">
+        <span>-</span>
+        <input type="number" id="maxAmount" placeholder="∞" min="0">
+    </div>
+    <button id="exportCSV" class="btn btn-success"><i class="fas fa-download"></i> 导出</button>
+</div>
+
+<main>
+    <div class="content">
+        <div class="grid">
+            <div class="card exp">
+                <h2>支出 <span id="expTotal">¥0.00</span></h2>
+                <div id="expenseBox"></div>
+            </div>
+            <div class="card inc">
+                <h2>收入 <span id="incTotal">¥0.00</span></h2>
+                <div id="incomeBox"></div>
+            </div>
+        </div>
+    </div>
+
+    <aside id="sidebar">
+        <h3><i class="fas fa-fire"></i> 高频备注 Top10</h3>
+        <div id="topList"></div>
+    </aside>
+</main>
+
+<script>
+const LEDGER_KEY = 'accountingLedgers';
+const CUR_LEDGER_KEY = 'currentLedger';
+let ledgers = {};
+let currentLedger = '';
+let records = [];
+let scope = 'month';
+
+const $$ = id => document.getElementById(id);
+
+// 初始化账本选择
+function initLedgers() {
+    ledgers = (window.readLedgers ? window.readLedgers() : safeParse(localStorage.getItem(LEDGER_KEY), { '总账单': [] }));
+    if (!ledgers || typeof ledgers !== 'object' || Array.isArray(ledgers)) ledgers = { '总账单': [] };
+    currentLedger = localStorage.getItem(CUR_LEDGER_KEY) || '总账单';
+    if (!ledgers[currentLedger]) currentLedger = '总账单';
+    
+    const select = $$('ledgerSelect');
+    select.innerHTML = '';
+    
+    Object.keys(ledgers).forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        if (name === currentLedger) opt.selected = true;
+        select.appendChild(opt);
+    });
+    
+    select.onchange = e => {
+        currentLedger = e.target.value;
+        localStorage.setItem(CUR_LEDGER_KEY, currentLedger);
+        loadRecords();
+        render();
+    };
+    
+    loadRecords();
+}
+
+function loadRecords() {
+    const list = ledgers[currentLedger];
+    records = Array.isArray(list) ? list : [];
+}
+
+// 获取时间范围（本地日期，避免 UTC 偏移）
+function getScope(scope, base) {
+    if (scope === 'all') return null;
+    const parts = String(base || '').split('-').map(Number);
+    const y = parts[0];
+    const m = parts[1];
+    if (!y || !m) {
+        const now = new Date();
+        return { start: localDateStr(new Date(now.getFullYear(), now.getMonth(), 1)), end: localDateStr(new Date(now.getFullYear(), now.getMonth() + 1, 0)) };
+    }
+    const start = localDateStr(new Date(y, m - 1, 1));
+    const end = localDateStr(new Date(y, m, 0));
+    return { start, end };
+}
+
+// 渲染主函数
+function render() {
+    const base = $$('monthPicker').value;
+    const kw = $$('keyword').value.toLowerCase().trim();
+    const minA = $$('minAmount').value === '' ? 0 : Number($$('minAmount').value);
+    const maxA = $$('maxAmount').value === '' ? Infinity : Number($$('maxAmount').value);
+    const range = getScope(scope, base);
+    
+    const list = records.filter(r => {
+        const dateKey = String(r.date || '').slice(0, 10);
+        if (range && (dateKey < range.start || dateKey > range.end)) return false;
+        const note = String(r.description || '').toLowerCase();
+        if (kw && !note.includes(kw)) return false;
+        const amount = toNumber(r.amount);
+        if (amount < minA || amount > maxA) return false;
+        return true;
+    });
+    
+    build('expenseBox', '支出', list);
+    build('incomeBox', '收入', list);
+    side(list);
+}
+
+// 构建分类列表
+function build(boxId, type, list) {
+    const box = $$(boxId);
+    box.innerHTML = '';
+    
+    const typeRecords = list.filter(i => type === '支出' ? i.type !== '收入' : i.type === '收入');
+    const total = typeRecords.reduce((s, i) => s + toNumber(i.amount), 0);
+    $$(type === '支出' ? 'expTotal' : 'incTotal').textContent = '¥' + total.toFixed(2);
+    
+    const catMap = {};
+    typeRecords.forEach(i => {
+        const cat = String(i.category || '未分类');
+        if (!catMap[cat]) catMap[cat] = { amount: 0, notes: {}, count: 0 };
+        const note = String(i.description || '').trim() || cat;
+        if (!catMap[cat].notes[note]) catMap[cat].notes[note] = { amount: 0, count: 0, items: [] };
+        const amount = toNumber(i.amount);
+        catMap[cat].amount += amount;
+        catMap[cat].count++;
+        catMap[cat].notes[note].amount += amount;
+        catMap[cat].notes[note].count++;
+        catMap[cat].notes[note].items.push(i);
+    });
+    
+    const cats = Object.entries(catMap).sort((a, b) => b[1].amount - a[1].amount);
+    
+    if (!cats.length) {
+        box.innerHTML = '<div class="empty">暂无数据</div>';
+        return;
+    }
+    
+    // 计算最大金额用于进度条
+    const maxAmount = Math.max(...cats.map(c => c[1].amount));
+    
+    cats.forEach(([cat, obj]) => {
+        const btn = document.createElement('button');
+        btn.className = 'cat-btn';
+        const percent = (obj.amount / maxAmount * 100).toFixed(1);
+        btn.innerHTML = `
+            <span>${esc(cat)}</span>
+            <span class="badge">${type === '支出' ? '-' : '+'}¥${obj.amount.toFixed(2)} (${Object.keys(obj.notes).length})</span>
+            <div class="bar"><div class="fill" style="width:${percent}%"></div></div>
+        `;
+        
+        const listDiv = document.createElement('div');
+        listDiv.className = 'cat-list';
+        
+        Object.entries(obj.notes).sort((a, b) => b[1].amount - a[1].amount).forEach(([note, noteObj]) => {
+            const noteBtn = document.createElement('button');
+            noteBtn.className = 'cat-btn';
+            noteBtn.style.paddingLeft = '24px';
+            noteBtn.innerHTML = `
+                <span>${esc(note)} (${noteObj.count}笔)</span>
+                <span class="badge">${type === '支出' ? '-' : '+'}¥${noteObj.amount.toFixed(2)}</span>
+            `;
+            
+            const noteDiv = document.createElement('div');
+            noteDiv.className = 'cat-list';
+            
+            noteObj.items.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(it => {
+                const row = document.createElement('div');
+                row.className = 'cat-item';
+                row.innerHTML = `
+                    <span class="date">${esc(String(it.date || '').slice(0, 10))}</span>
+                    <span class="note">${esc(note)}</span>
+                    <span class="money ${type === '支出' ? 'exp' : 'inc'}">${type === '支出' ? '-' : '+'}¥${toNumber(it.amount).toFixed(2)}</span>
+                    <i class="fas fa-trash" title="删除"></i>
+                `;
+                
+                // 删除功能
+                row.querySelector('.fa-trash').onclick = e => {
+                    e.stopPropagation();
+                    if (!confirm('确定删除这条记录？')) return;
+                    deleteRecord(it.id);
+                };
+                
+                // 双击修改备注
+                row.querySelector('.note').ondblclick = e => {
+                    const nv = prompt('修改备注', it.description);
+                    if (nv === null) return;
+                    updateRecordNote(it.id, nv.trim());
+                };
+                
+                noteDiv.appendChild(row);
+            });
+            
+            noteBtn.onclick = () => noteDiv.classList.toggle('show');
+            listDiv.appendChild(noteBtn);
+            listDiv.appendChild(noteDiv);
+        });
+        
+        btn.onclick = () => listDiv.classList.toggle('show');
+        box.appendChild(btn);
+        box.appendChild(listDiv);
+    });
+}
+
+// 侧边栏 Top10
+function side(list) {
+    const topMap = {};
+    list.forEach(i => {
+        const key = String(i.description || '').trim() || `${i.category || ''}${i.type || ''}`;
+        if (!topMap[key]) topMap[key] = { amount: 0, count: 0, type: i.type };
+        topMap[key].amount += toNumber(i.amount);
+        topMap[key].count++;
+    });
+    
+    const top10 = Object.entries(topMap)
+        .sort((a, b) => b[1].amount - a[1].amount)
+        .slice(0, 10);
+    
+    $$('topList').innerHTML = top10.map(([k, v]) => `
+        <div class="aside-item">
+            <span title="${esc(k)}">${esc(k)}</span>
+            <div>
+                <span class="count">${v.count}次</span>
+                <span class="amount" style="color:${v.type === '收入' ? 'var(--success)' : 'var(--danger)'}">
+                    ${v.type === '收入' ? '+' : '-'}¥${toNumber(v.amount).toFixed(2)}
+                </span>
+            </div>
+        </div>
+    `).join('');
+}
+
+// 删除记录
+function deleteRecord(id) {
+    const idx = records.findIndex(r => String(r.id) === String(id));
+    if (idx >= 0) records.splice(idx, 1);
+    else records = records.filter(r => String(r.id) !== String(id));
+    saveRecords();
+    render();
+}
+
+// 更新备注
+function updateRecordNote(id, newNote) {
+    const record = records.find(r => String(r.id) === String(id));
+    if (record) {
+        record.description = newNote;
+        saveRecords();
+        render();
+    }
+}
+
+// 保存到 localStorage
+function saveRecords() {
+    ledgers[currentLedger] = records;
+    if (window.writeLedgers) window.writeLedgers(ledgers);
+    else localStorage.setItem(LEDGER_KEY, JSON.stringify(ledgers));
+}
+
+// 导出 CSV
+$$('exportCSV').onclick = async () => {
+    const base = $$('monthPicker').value;
+    const range = getScope(scope, base);
+    const kw = $$('keyword').value.toLowerCase().trim();
+    const minA = $$('minAmount').value === '' ? 0 : Number($$('minAmount').value);
+    const maxA = $$('maxAmount').value === '' ? Infinity : Number($$('maxAmount').value);
+    const list = records.filter(r => {
+        const dateKey = String(r.date || '').slice(0, 10);
+        if (range && (dateKey < range.start || dateKey > range.end)) return false;
+        if (kw && !String(r.description || '').toLowerCase().includes(kw)) return false;
+        const amount = toNumber(r.amount);
+        return amount >= minA && amount <= maxA;
+    });
+    
+    const heads = ['日期', '类型', '分类', '金额', '备注'];
+    const cell = v => {
+        let text = String(v === null || v === undefined ? '' : v);
+        if (/^[=+\-@]/.test(text)) text = "'" + text;
+        return '"' + text.replace(/"/g, '""') + '"';
+    };
+    const rows = [heads, ...list.map(r => [
+        String(r.date || '').slice(0, 10),
+        r.type || '',
+        r.category || '',
+        toNumber(r.amount).toFixed(2),
+        r.description || ''
+    ])];
+    
+    const csv = '\uFEFF' + rows.map(r => r.map(cell).join(',')).join('\r\n');
+    const filename = `备注统计_${currentLedger}_${localDateStr()}.csv`;
+    if (window.pywebview && window.pywebview.api && window.pywebview.api.save_text_file) {
+        const result = await window.pywebview.api.save_text_file(csv, filename);
+        if (result && result.ok) {
+            alert('CSV 已保存：' + result.path);
+            return;
+        }
+        if (result && result.cancelled) return;
+    }
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+};
+
+// 事件监听
+const today = localDateStr().slice(0, 7);
+$$('monthPicker').value = today;
+
+$$('monthPicker').addEventListener('change', () => { scope = 'month'; render(); });
+$$('keyword').addEventListener('input', render);
+$$('minAmount').addEventListener('input', render);
+$$('maxAmount').addEventListener('input', render);
+
+$$('btnCurrent').onclick = () => {
+    scope = 'month';
+    $$('monthPicker').value = localDateStr().slice(0, 7);
+    render();
+};
+
+$$('btnAll').onclick = () => {
+    scope = 'all';
+    render();
+};
+
+// 监听其他页面数据变化
+window.addEventListener('storage', e => {
+    if (e.key === LEDGER_KEY) {
+        initLedgers();
+        render();
+    }
+});
+
+// 初始化
+function init() {
+    initLedgers();
+    render();
+}
+
+init();
+</script>
+</body>
+</html>

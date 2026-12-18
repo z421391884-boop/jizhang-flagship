@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# PyInstaller
+build/
+dist/
+*.manifest
+
+# 本地数据与个人配置（请勿提交）
+data.json
+accounting_data.json
+config.json
+app.log
+backups/
+音乐/
+*.backup.json
+backup-*.json
+*.exe
+*.zip
+*.7z
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

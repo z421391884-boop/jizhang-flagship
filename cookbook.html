@@ -1,0 +1,3300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>菜谱伙食管家旗舰版</title>
+<meta http-equiv="Cache-Control" content="no-store">
+<script src="/bootstrap.js"></script>
+<script src="/bridge.js"></script>
+<script>try{if(sessionStorage.getItem('passwordVerified')!=='true'){location.replace('index.html');}}catch(e){}</script>
+<script src="/vendor/chart.umd.js"></script>
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<style>
+:root {
+    --font-base: 14px;
+    --primary: #ec4141;
+    --primary-hover: #d62e2e;
+    --secondary: #3b82f6;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --purple: #8b5cf6;
+    --orange: #f97316;
+    --teal: #14b8a6;
+    --pink: #ec4899;
+    
+    --bg-primary: #f5f5f5;
+    --bg-card: #ffffff;
+    --bg-hover: #f8f8f8;
+    --bg-input: #f4f4f4;
+    
+    --text-primary: #333333;
+    --text-secondary: #666666;
+    --text-tertiary: #999999;
+    
+    --border-color: #e5e5e5;
+    --border-light: #eeeeee;
+    
+    --shadow-sm: 0 2px 4px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+    
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    
+    --transition: all 0.25s ease;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    min-height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    padding-bottom: 60px;
+    font-size: var(--font-base);
+}
+
+/* ========== 头部 ========== */
+.header {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    padding: 16px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+
+.header h1 {
+    text-align: center;
+    font-size: calc(var(--font-base) + 6px);
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header h1 i {
+    color: var(--primary);
+    font-size: calc(var(--font-base) + 8px);
+}
+
+.back-btn {
+    position: absolute;
+    left: 16px;
+    padding: 8px 16px;
+    background: var(--bg-hover);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--font-base);
+    color: var(--text-secondary);
+    transition: var(--transition);
+}
+
+.back-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: rgba(236, 65, 65, 0.04);
+}
+
+/* ========== 导航标签 ========== */
+.nav-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 60px;
+    z-index: 99;
+}
+
+.nav-tab {
+    padding: 10px 20px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    font-size: var(--font-base);
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+}
+
+.nav-tab:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.nav-tab.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.nav-tab i {
+    font-size: calc(var(--font-base) + 2px);
+}
+
+/* ========== 主容器 ========== */
+.main-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* ========== 月份控制栏（与记账旗舰一致） ========== */
+.month-controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.month-controls > button,
+.month-btn-wrapper {
+    flex: 1;
+    min-width: 0;
+}
+
+.month-controls > button {
+    padding: 10px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: white;
+    font-size: var(--font-base);
+    cursor: pointer;
+    transition: var(--transition);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 44px;
+}
+
+.month-controls > button:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+/* 按钮+齿轮容器 */
+.month-btn-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    position: relative;
+}
+
+.month-btn-wrapper > button {
+    width: 100%;
+    padding: 10px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: white;
+    font-size: var(--font-base);
+    cursor: pointer;
+    transition: var(--transition);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 44px;
+}
+
+.month-btn-wrapper > button:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+/* 小齿轮按钮 */
+.mini-gear {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: var(--text-tertiary);
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    border-radius: 50%;
+}
+
+.mini-gear:hover {
+    color: var(--primary);
+    background: var(--bg-hover);
+}
+
+/* 齿轮下拉菜单 */
+.gear-menu {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    z-index: 999;
+    min-width: 160px;
+    display: none;
+    overflow: hidden;
+    margin-top: 4px;
+}
+
+.gear-menu.show {
+    display: block;
+}
+
+.gear-menu-item {
+    padding: 12px 16px;
+    cursor: pointer;
+    font-size: var(--font-base);
+    transition: var(--transition);
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-primary);
+    background: var(--bg-card);
+}
+
+.gear-menu-item:last-child {
+    border-bottom: none;
+}
+
+.gear-menu-item:hover {
+    background: var(--bg-hover);
+    color: var(--primary);
+}
+
+.gear-menu-item i {
+    width: 16px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+/* 自定义月份输入框 */
+.custom-month-box {
+    display: none;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 16px;
+    background: var(--bg-hover);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    width: 100%;
+}
+
+.custom-month-box.show {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.custom-month-box input {
+    flex: 1;
+    min-width: 80px;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-base);
+}
+
+.custom-month-box button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: var(--font-base);
+}
+
+.custom-month-box button:first-of-type {
+    background: var(--success);
+    color: white;
+}
+
+.custom-month-box button:last-of-type {
+    background: var(--danger);
+    color: white;
+}
+
+/* 月份选择器 */
+.month-picker-wrapper {
+    position: relative;
+    margin-bottom: 16px;
+    width: 100%;
+}
+
+#monthPickerDisplay {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: calc(var(--font-base) + 2px);
+    background: var(--bg-input);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: var(--transition);
+    font-weight: 600;
+}
+
+#monthPickerDisplay:hover {
+    border-color: var(--primary);
+}
+
+#monthPickerDisplay.has-data {
+    border-left: 3px solid var(--success);
+}
+
+#monthPickerDropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    z-index: 200;
+    max-height: 320px;
+    overflow-y: auto;
+    display: none;
+}
+
+#monthPickerDropdown.show {
+    display: block;
+}
+
+.month-option {
+    padding: 12px 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--font-base);
+    border-bottom: 1px solid var(--border-light);
+    transition: var(--transition);
+    color: var(--text-primary);
+    background: var(--bg-card);
+}
+
+.month-option:last-child {
+    border-bottom: none;
+}
+
+.month-option:hover {
+    background: var(--bg-hover);
+}
+
+.month-option.selected {
+    background: var(--primary);
+    color: white;
+}
+
+.month-option .month-label {
+    font-weight: 500;
+}
+
+.month-option .month-amount {
+    font-size: calc(var(--font-base) - 1px);
+    opacity: 0.8;
+}
+
+.month-option.selected .month-amount {
+    color: rgba(255,255,255,0.9);
+}
+
+/* 回收站弹窗 */
+.trash-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10001;
+}
+
+.trash-modal.show {
+    display: flex;
+}
+
+.trash-box {
+    background: var(--bg-card);
+    padding: 24px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    max-width: 450px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.trash-box h3 {
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-primary);
+    font-size: calc(var(--font-base) + 4px);
+}
+
+.trash-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.trash-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    background: var(--bg-hover);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-light);
+}
+
+.trash-item span {
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.trash-item-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.trash-item-actions button {
+    padding: 6px 12px;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: calc(var(--font-base) - 2px);
+}
+
+.trash-restore {
+    background: var(--success);
+    color: white;
+}
+
+.trash-delete {
+    background: var(--danger);
+    color: white;
+}
+
+.trash-empty {
+    text-align: center;
+    color: var(--text-tertiary);
+    padding: 40px;
+}
+
+.trash-close {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    cursor: pointer;
+    font-size: var(--font-base);
+    color: var(--text-secondary);
+    transition: var(--transition);
+}
+
+.trash-close:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+/* 单独恢复菜单 */
+.restore-menu {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    z-index: 999;
+    min-width: 180px;
+    max-height: 300px;
+    overflow-y: auto;
+    display: none;
+    margin-top: 4px;
+}
+
+.restore-menu.show {
+    display: block;
+}
+
+.restore-menu-item {
+    padding: 12px 16px;
+    cursor: pointer;
+    font-size: var(--font-base);
+    transition: var(--transition);
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text-primary);
+    background: var(--bg-card);
+}
+
+.restore-menu-item:last-child {
+    border-bottom: none;
+}
+
+.restore-menu-item:hover {
+    background: var(--bg-hover);
+    color: var(--primary);
+}
+
+/* ========== 统计卡片网格 ========== */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
+    text-align: center;
+    transition: var(--transition);
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.stat-card i {
+    font-size: 28px;
+    margin-bottom: 10px;
+    display: block;
+}
+
+.stat-card .value {
+    font-size: calc(var(--font-base) + 10px);
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.stat-card .label {
+    font-size: calc(var(--font-base) - 1px);
+    color: var(--text-secondary);
+}
+
+.stat-card.cook i { color: var(--success); }
+.stat-card.cook .value { color: var(--success); }
+
+.stat-card.takeout i { color: var(--orange); }
+.stat-card.takeout .value { color: var(--orange); }
+
+.stat-card.total i { color: var(--primary); }
+.stat-card.total .value { color: var(--primary); }
+
+.stat-card.saved i { color: var(--purple); }
+.stat-card.saved .value { color: var(--purple); }
+
+/* ========== 省钱对比卡片 ========== */
+.saving-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.saving-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
+    position: relative;
+    overflow: hidden;
+}
+
+.saving-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+}
+
+.saving-card.all-cook::before { background: var(--success); }
+.saving-card.all-takeout::before { background: var(--orange); }
+.saving-card.mixed::before { background: var(--purple); }
+
+.saving-card h4 {
+    font-size: calc(var(--font-base) + 1px);
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.saving-card h4 i {
+    font-size: 18px;
+}
+
+.saving-card.all-cook h4 i { color: var(--success); }
+.saving-card.all-takeout h4 i { color: var(--orange); }
+.saving-card.mixed h4 i { color: var(--purple); }
+
+.saving-card .amount {
+    font-size: calc(var(--font-base) + 12px);
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.saving-card.all-cook .amount { color: var(--success); }
+.saving-card.all-takeout .amount { color: var(--orange); }
+.saving-card.mixed .amount { color: var(--purple); }
+
+.saving-card .desc {
+    font-size: calc(var(--font-base) - 1px);
+    color: var(--text-tertiary);
+    line-height: 1.5;
+}
+
+/* ========== 卡片通用样式 ========== */
+.card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
+    margin-bottom: 20px;
+}
+
+.card h3 {
+    font-size: calc(var(--font-base) + 2px);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.card h3 i {
+    color: var(--primary);
+}
+
+/* ========== 七天菜谱表格 ========== */
+.week-menu-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.week-menu-table th,
+.week-menu-table td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.week-menu-table th {
+    background: var(--bg-hover);
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: calc(var(--font-base) - 1px);
+}
+
+.week-menu-table td {
+    vertical-align: top;
+}
+
+.day-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.day-name i {
+    color: var(--primary);
+}
+
+.meal-cell {
+    min-width: 140px;
+}
+
+.meal-name {
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.meal-price {
+    font-size: calc(var(--font-base) - 1px);
+    color: var(--success);
+    font-weight: 500;
+}
+
+.meal-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.meal-btn {
+    padding: 5px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    font-size: calc(var(--font-base) - 2px);
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.meal-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.meal-btn.select {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.meal-btn.select:hover {
+    background: var(--primary-hover);
+}
+
+.meal-empty {
+    color: var(--text-tertiary);
+    font-size: calc(var(--font-base) - 1px);
+    padding: 8px 0;
+}
+
+.week-summary {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.week-summary-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.week-summary-left i {
+    font-size: 24px;
+    color: #92400e;
+}
+
+.week-summary-text h4 {
+    font-size: calc(var(--font-base) + 1px);
+    color: #92400e;
+    margin-bottom: 2px;
+}
+
+.week-summary-text p {
+    font-size: calc(var(--font-base) - 1px);
+    color: #a16207;
+}
+
+.week-summary-amount {
+    text-align: right;
+}
+
+.week-summary-amount .amount {
+    font-size: calc(var(--font-base) + 10px);
+    font-weight: 700;
+    color: #92400e;
+}
+
+.week-summary-amount .per-day {
+    font-size: calc(var(--font-base) - 1px);
+    color: #a16207;
+}
+
+/* ========== 菜谱选择弹窗列表 ========== */
+.recipe-select-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.recipe-select-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: var(--transition);
+    margin-bottom: 8px;
+    border: 1px solid var(--border-light);
+}
+
+.recipe-select-item:hover {
+    background: var(--bg-hover);
+    border-color: var(--primary);
+}
+
+.recipe-select-item .icon {
+    width: 40px;
+    height: 40px;
+    background: var(--bg-hover);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-tertiary);
+}
+
+.recipe-select-item .info {
+    flex: 1;
+}
+
+.recipe-select-item .name {
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.recipe-select-item .meta {
+    font-size: calc(var(--font-base) - 1px);
+    color: var(--text-tertiary);
+}
+
+.recipe-select-item .price {
+    font-weight: 600;
+    color: var(--success);
+}
+
+/* ========== 外卖设置 ========== */
+.meal-price-settings {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.meal-price-item {
+    background: var(--bg-hover);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    text-align: center;
+}
+
+.meal-price-item i {
+    font-size: 24px;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.meal-price-item.breakfast i { color: var(--success); }
+.meal-price-item.lunch i { color: var(--orange); }
+.meal-price-item.dinner i { color: var(--danger); }
+.meal-price-item.supper i { color: var(--purple); }
+
+.meal-price-item .label {
+    font-size: calc(var(--font-base) - 1px);
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.meal-price-item input {
+    width: 80px;
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    text-align: center;
+    font-size: var(--font-base);
+}
+
+/* ========== 外卖统计 ========== */
+.takeout-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.takeout-stat {
+    background: var(--bg-hover);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    text-align: center;
+}
+
+.takeout-stat .count {
+    font-size: calc(var(--font-base) + 8px);
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.takeout-stat .label {
+    font-size: calc(var(--font-base) - 1px);
+    color: var(--text-secondary);
+}
+
+/* ========== 外卖记录列表 ========== */
+.takeout-record-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border-bottom: 1px solid var(--border-light);
+    transition: var(--transition);
+}
+
+.takeout-record-item:hover {
+    background: var(--bg-hover);
+}
+
+.takeout-record-item:last-child {
+    border-bottom: none;
+}
+
+.takeout-record-item .icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.takeout-record-item .icon.breakfast { background: #d1fae5; color: var(--success); }
+.takeout-record-item .icon.lunch { background: #ffedd5; color: var(--orange); }
+.takeout-record-item .icon.dinner { background: #fee2e2; color: var(--danger); }
+.takeout-record-item .icon.supper { background: #ede9fe; color: var(--purple); }
+.takeout-record-item .icon.snack { background: #dbeafe; color: var(--secondary); }
+
+.takeout-record-item .info {
+    flex: 1;
+}
+
+.takeout-record-item .name {
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.takeout-record-item .meta {
+    font-size: calc(var(--font-base) - 1px);
+    color: var(--text-tertiary);
+}
+
+.takeout-record-item .amount {
+    font-weight: 600;
+    font-size: calc(var(--font-base) + 2px);
+    color: var(--orange);
+}
+
+/* ========== 表单样式 ========== */
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: calc(var(--font-base) - 1px);
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: var(--font-base);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    transition: var(--transition);
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: var(--bg-card);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+/* ========== 按钮样式 ========== */
+.btn {
+    padding: 11px 16px;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: var(--font-base);
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-hover);
+}
+
+.btn-success {
+    background: var(--success);
+    color: white;
+}
+
+.btn-success:hover {
+    background: #059669;
+}
+
+.btn-warning {
+    background: var(--warning);
+    color: white;
+}
+
+.btn-warning:hover {
+    background: #d97706;
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #dc2626;
+}
+
+.btn-outline {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.btn-outline:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: rgba(236, 65, 65, 0.04);
+}
+
+.btn-sm {
+    padding: 8px 14px;
+    font-size: calc(var(--font-base) - 1px);
+}
+
+/* ========== 弹窗 ========== */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+}
+
+.modal-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    font-size: calc(var(--font-base) + 4px);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.modal-header h3 i {
+    color: var(--primary);
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    transition: var(--transition);
+}
+
+.modal-close:hover {
+    background: var(--bg-hover);
+    color: var(--danger);
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.modal-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+/* ========== 空状态 ========== */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-tertiary);
+}
+
+.empty-state i {
+    font-size: 64px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+.empty-state h4 {
+    font-size: calc(var(--font-base) + 2px);
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+/* ========== Toast提示 ========== */
+.toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 24px;
+    border-radius: var(--radius-md);
+    color: white;
+    font-size: var(--font-base);
+    font-weight: 500;
+    z-index: 9999;
+    box-shadow: var(--shadow-lg);
+    animation: slideIn 0.3s ease;
+}
+
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+.toast.warn { background: var(--warning); }
+
+@keyframes slideIn {
+    from { transform: translateX(-50%) translateY(-20px); opacity: 0; }
+    to { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+
+/* ========== 设置项 ========== */
+.setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.setting-item:last-child {
+    border-bottom: none;
+}
+
+.setting-item .label {
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.setting-item .desc {
+    font-size: calc(var(--font-base) - 1px);
+    color: var(--text-tertiary);
+    margin-top: 4px;
+}
+
+/* ========== 分类标签 ========== */
+.category-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: calc(var(--font-base) - 2px);
+    font-weight: 500;
+}
+
+.category-tag.breakfast { background: #d1fae5; color: #065f46; }
+.category-tag.lunch { background: #ffedd5; color: #c2410c; }
+.category-tag.dinner { background: #fee2e2; color: #b91c1c; }
+.category-tag.supper { background: #ede9fe; color: #5b21b6; }
+
+/* ========== 图表容器 ========== */
+.chart-container {
+    position: relative;
+    height: 250px;
+}
+
+/* ========== 菜谱库列表 ========== */
+.recipe-lib-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border-bottom: 1px solid var(--border-light);
+    transition: var(--transition);
+}
+
+.recipe-lib-item:hover {
+    background: var(--bg-hover);
+}
+
+.recipe-lib-item:last-child {
+    border-bottom: none;
+}
+
+.recipe-lib-item .icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.recipe-lib-item .icon.breakfast { background: #d1fae5; color: var(--success); }
+.recipe-lib-item .icon.lunch { background: #ffedd5; color: var(--orange); }
+.recipe-lib-item .icon.dinner { background: #fee2e2; color: var(--danger); }
+
+.recipe-lib-item .info {
+    flex: 1;
+}
+
+.recipe-lib-item .name {
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.recipe-lib-item .meta {
+    font-size: calc(var(--font-base) - 1px);
+    color: var(--text-tertiary);
+}
+
+.recipe-lib-item .price {
+    font-weight: 600;
+    color: var(--success);
+    font-size: calc(var(--font-base) + 1px);
+}
+
+.recipe-lib-item .actions {
+    display: flex;
+    gap: 6px;
+}
+
+.recipe-lib-item .actions button {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+
+.recipe-lib-item .actions .edit {
+    background: var(--bg-hover);
+    color: var(--text-secondary);
+}
+
+.recipe-lib-item .actions .edit:hover {
+    background: var(--secondary);
+    color: white;
+}
+
+.recipe-lib-item .actions .delete {
+    background: var(--bg-hover);
+    color: var(--text-secondary);
+}
+
+.recipe-lib-item .actions .delete:hover {
+    background: var(--danger);
+    color: white;
+}
+
+/* ========== 主账单联动提示 ========== */
+.ledger-link-hint {
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ledger-link-hint i {
+    font-size: 24px;
+    color: var(--secondary);
+}
+
+.ledger-link-hint .text h4 {
+    font-size: calc(var(--font-base) + 1px);
+    color: #1e40af;
+    margin-bottom: 4px;
+}
+
+.ledger-link-hint .text p {
+    font-size: calc(var(--font-base) - 1px);
+    color: #3b82f6;
+}
+
+/* ========== 筛选标签 ========== */
+.filter-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.filter-tab {
+    padding: 8px 16px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: calc(var(--font-base) - 1px);
+    transition: var(--transition);
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+}
+
+.filter-tab:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.filter-tab.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+/* ========== 响应式 ========== */
+@media (max-width: 900px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .saving-cards,
+    .meal-price-settings {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .takeout-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .month-controls {
+        flex-direction: column;
+    }
+    .month-controls > button,
+    .month-btn-wrapper {
+        width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .header {
+        padding: 12px 0;
+    }
+    .back-btn {
+        position: static;
+        margin-left: 16px;
+    }
+    .header h1 {
+        font-size: calc(var(--font-base) + 2px);
+    }
+    .stats-grid,
+    .saving-cards,
+    .meal-price-settings,
+    .takeout-stats {
+        grid-template-columns: 1fr;
+    }
+    .nav-tabs {
+        flex-wrap: wrap;
+    }
+    .nav-tab {
+        padding: 8px 14px;
+        font-size: calc(var(--font-base) - 1px);
+    }
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    .week-menu-table {
+        font-size: calc(var(--font-base) - 1px);
+    }
+    .week-menu-table th,
+    .week-menu-table td {
+        padding: 10px 6px;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- 回收站弹窗 -->
+<div class="trash-modal" id="trashModal">
+    <div class="trash-box">
+        <h3><i class="fas fa-trash-alt"></i> 回收站</h3>
+        <div class="trash-list" id="trashList"></div>
+        <button class="trash-close" onclick="closeTrashModal()">关闭</button>
+    </div>
+</div>
+
+<!-- 头部 -->
+<div class="header">
+    <button class="back-btn" onclick="goBack()">
+        <i class="fas fa-arrow-left"></i> 返回记账
+    </button>
+    <h1>
+        <i class="fas fa-utensils"></i>
+        菜谱伙食管家旗舰版
+    </h1>
+</div>
+
+<!-- 导航标签 -->
+<div class="nav-tabs">
+    <div class="nav-tab active" onclick="switchTab('overview', this)">
+        <i class="fas fa-chart-pie"></i>
+        总览统计
+    </div>
+    <div class="nav-tab" onclick="switchTab('weekmenu', this)">
+        <i class="fas fa-calendar-week"></i>
+        七天菜谱
+    </div>
+    <div class="nav-tab" onclick="switchTab('recipes', this)">
+        <i class="fas fa-book-open"></i>
+        菜谱库
+    </div>
+    <div class="nav-tab" onclick="switchTab('takeout', this)">
+        <i class="fas fa-motorcycle"></i>
+        外卖设置
+    </div>
+</div>
+
+<!-- 主容器 -->
+<div class="main-container">
+    
+    <!-- 总览统计 -->
+    <div id="tab-overview" class="tab-content active">
+        <!-- 月份选择器 -->
+        <div class="month-picker-wrapper">
+            <div id="monthPickerDisplay" onclick="toggleMonthPicker()">
+                <span id="monthPickerText">2024-01</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div id="monthPickerDropdown"></div>
+        </div>
+        
+        <!-- 月份控制栏 -->
+        <div class="month-controls">
+            <button onclick="viewCurrentMonth()">
+                <i class="fas fa-calendar-day"></i> 查看当月
+            </button>
+            
+            <div class="month-btn-wrapper">
+                <button onclick="createNextMonth()">
+                    <i class="fas fa-calendar-plus"></i> 新建下月
+                </button>
+                <button class="mini-gear" onclick="toggleGearMenu('createNextMenu', event)" title="更多选项">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <div id="createNextMenu" class="gear-menu">
+                    <div class="gear-menu-item" onclick="showCustomMonthBox()">
+                        <i class="fas fa-plus-circle"></i> 自定义月份
+                    </div>
+                    <div class="gear-menu-item" onclick="clearPastMonths()">
+                        <i class="fas fa-broom"></i> 清空往年月份
+                    </div>
+                    <div class="gear-menu-item" onclick="syncToCurrentDate()">
+                        <i class="fas fa-sync"></i> 同步电脑时间
+                    </div>
+                </div>
+            </div>
+            
+            <button onclick="clearCurrentMonth()">
+                <i class="fas fa-eraser"></i> 清空数据
+            </button>
+            
+            <div class="month-btn-wrapper">
+                <button onclick="deleteCurrentMonth()">
+                    <i class="fas fa-trash-alt"></i> 删除月份
+                </button>
+                <button class="mini-gear" onclick="toggleGearMenu('restoreMenu', event)" title="恢复选项">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <div id="restoreMenu" class="gear-menu">
+                    <div class="gear-menu-item" onclick="showSingleRestoreMenu()">
+                        <i class="fas fa-undo"></i> 单独恢复
+                    </div>
+                    <div class="gear-menu-item" onclick="openTrashModal()">
+                        <i class="fas fa-trash-alt"></i> 回收站
+                    </div>
+                    <div class="gear-menu-item" onclick="restoreAllMonths()">
+                        <i class="fas fa-undo-alt"></i> 全部恢复
+                    </div>
+                </div>
+                <div id="singleRestoreMenu" class="restore-menu"></div>
+            </div>
+        </div>
+        
+        <!-- 自定义月份输入框 -->
+        <div id="customMonthBox" class="custom-month-box">
+            <input type="number" id="customYear" placeholder="年" min="2000" max="2100">
+            <input type="number" id="customMonth" placeholder="月" min="1" max="12">
+            <button onclick="addCustomMonth()"><i class="fas fa-check"></i> 添加</button>
+            <button onclick="hideCustomMonthBox()"><i class="fas fa-times"></i> 取消</button>
+        </div>
+        
+        <!-- 四大统计 -->
+        <div class="stats-grid">
+            <div class="stat-card cook">
+                <i class="fas fa-fire-burner"></i>
+                <div class="value" id="statCookCost">¥0</div>
+                <div class="label">本月做饭支出</div>
+            </div>
+            <div class="stat-card takeout">
+                <i class="fas fa-motorcycle"></i>
+                <div class="value" id="statTakeoutCost">¥0</div>
+                <div class="label">本月外卖支出</div>
+            </div>
+            <div class="stat-card total">
+                <i class="fas fa-wallet"></i>
+                <div class="value" id="statTotalCost">¥0</div>
+                <div class="label">伙食总支出</div>
+            </div>
+            <div class="stat-card saved">
+                <i class="fas fa-piggy-bank"></i>
+                <div class="value" id="statSaved">¥0</div>
+                <div class="label">实际省下</div>
+            </div>
+        </div>
+        
+        <!-- 省钱对比 -->
+        <div class="saving-cards">
+            <div class="saving-card all-cook">
+                <h4><i class="fas fa-leaf"></i> 全部自己做饭</h4>
+                <div class="amount" id="saveAllCook">¥0</div>
+                <div class="desc">按七天菜谱吃30天<br>比全外卖省这么多钱</div>
+            </div>
+            <div class="saving-card all-takeout">
+                <h4><i class="fas fa-motorcycle"></i> 全部点外卖</h4>
+                <div class="amount" id="costAllTakeout">¥0</div>
+                <div class="desc">按你设置的均价计算<br>30天需要花这么多钱</div>
+            </div>
+            <div class="saving-card mixed">
+                <h4><i class="fas fa-scale-balanced"></i> 当前混合模式</h4>
+                <div class="amount" id="saveMixed">¥0</div>
+                <div class="desc">自己做饭<span id="cookMeals">0</span>顿<br>相比全外卖已省下</div>
+            </div>
+        </div>
+        
+        <!-- 图表 -->
+        <div class="card">
+            <h3><i class="fas fa-chart-line"></i> 本月支出趋势</h3>
+            <div class="chart-container">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 七天菜谱 -->
+    <div id="tab-weekmenu" class="tab-content">
+        <div class="card">
+            <h3><i class="fas fa-calendar-week"></i> 本周七天菜谱</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: calc(var(--font-base) - 1px);">
+                <i class="fas fa-info-circle"></i> 当前月份：<span id="weekMenuMonth">2024-01</span> | 点击"选择"添加菜谱，点击"更换"切换菜谱，点击"清空"删除
+            </p>
+            
+            <table class="week-menu-table">
+                <thead>
+                    <tr>
+                        <th>星期</th>
+                        <th>早餐</th>
+                        <th>午餐</th>
+                        <th>晚餐</th>
+                    </tr>
+                </thead>
+                <tbody id="weekMenuBody">
+                    <!-- 动态生成 -->
+                </tbody>
+            </table>
+            
+            <div class="week-summary">
+                <div class="week-summary-left">
+                    <i class="fas fa-calculator"></i>
+                    <div class="week-summary-text">
+                        <h4>七天菜谱总成本</h4>
+                        <p>按此菜谱吃一个月（30天）的预估支出</p>
+                    </div>
+                </div>
+                <div class="week-summary-amount">
+                    <div class="amount" id="weekTotalCost">¥0</div>
+                    <div class="per-day">日均 ¥<span id="dayAvgCost">0</span> · 月预估 ¥<span id="monthEstCost">0</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 菜谱库 -->
+    <div id="tab-recipes" class="tab-content">
+        <div class="card">
+            <h3><i class="fas fa-plus-circle"></i> 添加新菜谱</h3>
+            <div class="form-group">
+                <label>菜谱名称</label>
+                <input type="text" id="newRecipeName" placeholder="例如：红烧排骨">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>成本价 (¥)</label>
+                    <input type="number" id="newRecipeCost" placeholder="25.00" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>分类</label>
+                    <select id="newRecipeCategory">
+                        <option value="breakfast">早餐</option>
+                        <option value="lunch">午餐</option>
+                        <option value="dinner">晚餐</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn btn-success" onclick="addNewRecipe()">
+                <i class="fas fa-plus"></i> 添加到菜谱库
+            </button>
+        </div>
+        
+        <div class="card">
+            <h3><i class="fas fa-list"></i> 菜谱库</h3>
+            <div class="filter-tabs">
+                <div class="filter-tab active" onclick="filterRecipeLib('all', this)">全部</div>
+                <div class="filter-tab" onclick="filterRecipeLib('breakfast', this)">早餐</div>
+                <div class="filter-tab" onclick="filterRecipeLib('lunch', this)">午餐</div>
+                <div class="filter-tab" onclick="filterRecipeLib('dinner', this)">晚餐</div>
+            </div>
+            <div id="recipeLibList">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- 外卖设置 -->
+    <div id="tab-takeout" class="tab-content">
+        <!-- 主账单联动提示 -->
+        <div class="ledger-link-hint">
+            <i class="fas fa-link"></i>
+            <div class="text">
+                <h4>已联动主账单</h4>
+                <p>外卖数据自动从记账记录中读取，无需重复录入</p>
+            </div>
+        </div>
+        
+        <!-- 外卖均价设置 -->
+        <div class="card">
+            <h3><i class="fas fa-tags"></i> 外卖均价设置</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: calc(var(--font-base) - 1px);">
+                设置每顿外卖的平均价格，用于计算省钱对比
+            </p>
+            <div class="meal-price-settings">
+                <div class="meal-price-item breakfast">
+                    <i class="fas fa-coffee"></i>
+                    <div class="label">早餐</div>
+                    <input type="number" id="priceBreakfast" value="10" onchange="saveMealPrices()">
+                </div>
+                <div class="meal-price-item lunch">
+                    <i class="fas fa-sun"></i>
+                    <div class="label">午餐</div>
+                    <input type="number" id="priceLunch" value="25" onchange="saveMealPrices()">
+                </div>
+                <div class="meal-price-item dinner">
+                    <i class="fas fa-moon"></i>
+                    <div class="label">晚餐</div>
+                    <input type="number" id="priceDinner" value="30" onchange="saveMealPrices()">
+                </div>
+                <div class="meal-price-item supper">
+                    <i class="fas fa-star"></i>
+                    <div class="label">夜宵</div>
+                    <input type="number" id="priceSupper" value="20" onchange="saveMealPrices()">
+                </div>
+            </div>
+        </div>
+        
+        <!-- 外卖分类设置 -->
+        <div class="card">
+            <h3><i class="fas fa-cog"></i> 外卖分类绑定</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: calc(var(--font-base) - 1px);">
+                选择主账单中哪个分类算作外卖支出
+            </p>
+            <div class="setting-item">
+                <div>
+                    <div class="label">外卖分类</div>
+                    <div class="desc">记账时选择此分类会自动计入外卖统计</div>
+                </div>
+                <select id="takeoutCategorySelect" onchange="saveTakeoutCategory()">
+                    <option value="">-- 选择分类 --</option>
+                </select>
+            </div>
+        </div>
+        
+        <!-- 外卖统计 -->
+        <div class="card">
+            <h3><i class="fas fa-chart-bar"></i> 本月外卖统计</h3>
+            <div class="takeout-stats">
+                <div class="takeout-stat">
+                    <div class="count" id="takeoutCount">0</div>
+                    <div class="label">外卖笔数</div>
+                </div>
+                <div class="takeout-stat">
+                    <div class="count" id="takeoutBreakfast">0</div>
+                    <div class="label">早餐</div>
+                </div>
+                <div class="takeout-stat">
+                    <div class="count" id="takeoutLunch">0</div>
+                    <div class="label">午餐</div>
+                </div>
+                <div class="takeout-stat">
+                    <div class="count" id="takeoutDinner">0</div>
+                    <div class="label">晚餐</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 本月外卖记录 -->
+        <div class="card">
+            <h3><i class="fas fa-list"></i> 本月外卖记录</h3>
+            <div id="takeoutRecordList">
+                <div class="empty-state" style="padding: 40px;">
+                    <i class="fas fa-motorcycle"></i>
+                    <h4>暂无外卖记录</h4>
+                    <p>在主账单中添加外卖支出即可自动同步</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 选择菜谱弹窗 -->
+<div class="modal" id="selectRecipeModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-utensils"></i> 选择菜谱</h3>
+            <button class="modal-close" onclick="closeSelectRecipeModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="filter-tabs" style="margin-bottom: 16px;">
+                <div class="filter-tab active" onclick="filterSelectRecipes('all', this)">全部</div>
+                <div class="filter-tab" onclick="filterSelectRecipes('breakfast', this)">早餐</div>
+                <div class="filter-tab" onclick="filterSelectRecipes('lunch', this)">午餐</div>
+                <div class="filter-tab" onclick="filterSelectRecipes('dinner', this)">晚餐</div>
+            </div>
+            <div class="recipe-select-list" id="recipeSelectList">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑菜谱弹窗 -->
+<div class="modal" id="editRecipeModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-edit"></i> 编辑菜谱</h3>
+            <button class="modal-close" onclick="closeEditRecipeModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="editRecipeId">
+            <div class="form-group">
+                <label>菜谱名称</label>
+                <input type="text" id="editRecipeName">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>成本价 (¥)</label>
+                    <input type="number" id="editRecipeCost" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>分类</label>
+                    <select id="editRecipeCategory">
+                        <option value="breakfast">早餐</option>
+                        <option value="lunch">午餐</option>
+                        <option value="dinner">晚餐</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeEditRecipeModal()">取消</button>
+            <button class="btn btn-primary" onclick="saveEditRecipe()">保存</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ========== 数据存储键名 ==========
+const STORAGE_KEYS = {
+    RECIPES: 'cookbook_recipes_v3',
+    WEEK_MENU: 'cookbook_week_menu_v2',
+    TAKEOUT_CATEGORY: 'cookbook_takeout_category',
+    MEAL_PRICES: 'cookbook_meal_prices',
+    VIEW_YEAR: 'cookbook_view_year',
+    VIEW_MONTH: 'cookbook_view_month',
+    DELETED_MONTHS: 'cookbook_deleted_months'
+};
+
+// 主账单存储键名（与记账旗舰版一致）
+const LEDGER_KEYS = {
+    LEDGERS: 'accountingLedgers',
+    CURRENT_LEDGER: 'currentLedger',
+    CATEGORIES: 'accountingCategories'  // 分类存储键
+};
+
+// 默认菜谱库
+const defaultRecipes = {
+    breakfast: [
+        { id: 'bf1', name: '豆浆+油条', cost: 6, category: 'breakfast' },
+        { id: 'bf2', name: '包子+粥', cost: 8, category: 'breakfast' },
+        { id: 'bf3', name: '鸡蛋灌饼', cost: 7, category: 'breakfast' },
+        { id: 'bf4', name: '牛奶+面包', cost: 5, category: 'breakfast' },
+        { id: 'bf5', name: '煎饼果子', cost: 8, category: 'breakfast' },
+        { id: 'bf6', name: '小笼包', cost: 12, category: 'breakfast' },
+        { id: 'bf7', name: '燕麦粥', cost: 4, category: 'breakfast' }
+    ],
+    lunch: [
+        { id: 'lc1', name: '番茄炒蛋+米饭', cost: 8, category: 'lunch' },
+        { id: 'lc2', name: '宫保鸡丁+米饭', cost: 18, category: 'lunch' },
+        { id: 'lc3', name: '红烧肉+米饭', cost: 25, category: 'lunch' },
+        { id: 'lc4', name: '麻婆豆腐+米饭', cost: 12, category: 'lunch' },
+        { id: 'lc5', name: '青椒肉丝+米饭', cost: 15, category: 'lunch' },
+        { id: 'lc6', name: '酸辣土豆丝+米饭', cost: 6, category: 'lunch' },
+        { id: 'lc7', name: '可乐鸡翅+米饭', cost: 22, category: 'lunch' },
+        { id: 'lc8', name: '鱼香肉丝+米饭', cost: 16, category: 'lunch' }
+    ],
+    dinner: [
+        { id: 'dn1', name: '蒜蓉西兰花+粥', cost: 8, category: 'dinner' },
+        { id: 'dn2', name: '紫菜蛋花汤+馒头', cost: 6, category: 'dinner' },
+        { id: 'dn3', name: '清炒时蔬+米饭', cost: 7, category: 'dinner' },
+        { id: 'dn4', name: '西红柿鸡蛋面', cost: 8, category: 'dinner' },
+        { id: 'dn5', name: '葱油拌面', cost: 5, category: 'dinner' },
+        { id: 'dn6', name: '蛋炒饭', cost: 6, category: 'dinner' },
+        { id: 'dn7', name: '小米粥+咸菜', cost: 4, category: 'dinner' },
+        { id: 'dn8', name: '蒸蛋羹+米饭', cost: 6, category: 'dinner' }
+    ]
+};
+
+// 默认七天菜谱（支持空值）
+const defaultWeekMenu = {
+    monday: { breakfast: 'bf2', lunch: 'lc1', dinner: 'dn1' },
+    tuesday: { breakfast: 'bf1', lunch: 'lc4', dinner: 'dn2' },
+    wednesday: { breakfast: 'bf3', lunch: 'lc6', dinner: 'dn3' },
+    thursday: { breakfast: 'bf4', lunch: 'lc2', dinner: 'dn4' },
+    friday: { breakfast: 'bf5', lunch: 'lc5', dinner: 'dn5' },
+    saturday: { breakfast: 'bf6', lunch: 'lc3', dinner: 'dn6' },
+    sunday: { breakfast: 'bf7', lunch: 'lc7', dinner: 'dn7' }
+};
+
+// 默认外卖均价
+const defaultMealPrices = {
+    breakfast: 10,
+    lunch: 25,
+    dinner: 30,
+    supper: 20
+};
+
+// 数据对象
+let recipes = {};
+let weekMenus = {}; // 改为存储多个月份的菜谱 { '2024-01': {...}, '2024-02': {...} }
+let mealPrices = {};
+let currentSelectSlot = null;
+let currentRecipeFilter = 'all';
+let trendChart = null;
+let viewYear = new Date().getFullYear();
+let viewMonth = new Date().getMonth() + 1;
+let deletedMonths = [];
+let cookbookTrash = safeParse(localStorage.getItem('cookbook_trash'), []);
+if (!Array.isArray(cookbookTrash)) cookbookTrash = [];
+const TRASH_KEY = 'cookbook_trash';
+
+function getDaysInMonth(year, month) {
+    return new Date(Number(year), Number(month), 0).getDate();
+}
+
+function saveCookbookTrash() {
+    localStorage.setItem(TRASH_KEY, JSON.stringify(cookbookTrash));
+}
+
+// ========== 初始化 ==========
+function init() {
+    loadData();
+    updateMonthDisplay();
+    renderWeekMenu();
+    renderRecipeLib();
+    initTakeoutSettings();
+    updateOverview();
+    initChart();
+    
+    // 点击外部关闭菜单
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.month-btn-wrapper')) {
+            document.querySelectorAll('.gear-menu, .restore-menu').forEach(m => m.classList.remove('show'));
+        }
+        if (!e.target.closest('.month-picker-wrapper')) {
+            document.getElementById('monthPickerDropdown').classList.remove('show');
+        }
+    });
+}
+
+function loadData() {
+    // 加载菜谱库
+    const savedRecipes = localStorage.getItem(STORAGE_KEYS.RECIPES);
+    const parsedRecipes = safeParse(savedRecipes, null);
+    if (parsedRecipes && typeof parsedRecipes === 'object' && !Array.isArray(parsedRecipes)) {
+        recipes = parsedRecipes;
+    } else {
+        recipes = JSON.parse(JSON.stringify(defaultRecipes));
+        saveRecipes();
+    }
+    
+    // 加载多个月份的七天菜谱
+    const savedWeekMenus = localStorage.getItem(STORAGE_KEYS.WEEK_MENU);
+    const parsedWeekMenus = safeParse(savedWeekMenus, null);
+    if (parsedWeekMenus && typeof parsedWeekMenus === 'object' && !Array.isArray(parsedWeekMenus)) {
+        weekMenus = parsedWeekMenus;
+        // 清理可能存在的错误 key（非 YYYY-MM 格式）
+        const wrongKeys = Object.keys(weekMenus).filter(k => !/^\d{4}-\d{2}$/.test(k));
+        wrongKeys.forEach(k => delete weekMenus[k]);
+        if (wrongKeys.length > 0) saveWeekMenus();
+    } else {
+        // 初始化当前月份的默认菜谱
+        const currentMonth = `${viewYear}-${String(viewMonth).padStart(2, '0')}`;
+        weekMenus[currentMonth] = JSON.parse(JSON.stringify(defaultWeekMenu));
+        saveWeekMenus();
+    }
+    
+    // 加载外卖均价
+    const savedMealPrices = localStorage.getItem(STORAGE_KEYS.MEAL_PRICES);
+    const parsedPrices = safeParse(savedMealPrices, null);
+    if (parsedPrices && typeof parsedPrices === 'object' && !Array.isArray(parsedPrices)) {
+        mealPrices = parsedPrices;
+    } else {
+        mealPrices = { ...defaultMealPrices };
+        saveMealPrices();
+    }
+    
+    // 加载视图年月
+    const savedYear = localStorage.getItem(STORAGE_KEYS.VIEW_YEAR);
+    const savedMonth = localStorage.getItem(STORAGE_KEYS.VIEW_MONTH);
+    if (savedYear) viewYear = parseInt(savedYear) || viewYear;
+    if (savedMonth) viewMonth = parseInt(savedMonth) || viewMonth;
+    
+    // 加载已删除月份 / 回收站
+    const savedDeleted = localStorage.getItem(STORAGE_KEYS.DELETED_MONTHS);
+    if (savedDeleted) {
+        deletedMonths = safeParse(savedDeleted, []);
+        if (!Array.isArray(deletedMonths)) deletedMonths = [];
+    }
+    cookbookTrash = safeParse(localStorage.getItem(TRASH_KEY), []);
+    if (!Array.isArray(cookbookTrash)) cookbookTrash = [];
+}
+
+function saveRecipes() {
+    localStorage.setItem(STORAGE_KEYS.RECIPES, JSON.stringify(recipes));
+}
+
+function saveWeekMenus() {
+    localStorage.setItem(STORAGE_KEYS.WEEK_MENU, JSON.stringify(weekMenus));
+}
+
+function saveMealPrices() {
+    // 获取输入值并确保是有效数字
+    const breakfastVal = parseFloat(document.getElementById('priceBreakfast').value);
+    const lunchVal = parseFloat(document.getElementById('priceLunch').value);
+    const dinnerVal = parseFloat(document.getElementById('priceDinner').value);
+    const supperVal = parseFloat(document.getElementById('priceSupper').value);
+
+    mealPrices = {
+        breakfast: isFinite(breakfastVal) && breakfastVal > 0 ? breakfastVal : 10,
+        lunch: isFinite(lunchVal) && lunchVal > 0 ? lunchVal : 25,
+        dinner: isFinite(dinnerVal) && dinnerVal > 0 ? dinnerVal : 30,
+        supper: isFinite(supperVal) && supperVal > 0 ? supperVal : 20
+    };
+
+    // 更新输入框显示值
+    document.getElementById('priceBreakfast').value = mealPrices.breakfast;
+    document.getElementById('priceLunch').value = mealPrices.lunch;
+    document.getElementById('priceDinner').value = mealPrices.dinner;
+    document.getElementById('priceSupper').value = mealPrices.supper;
+
+    localStorage.setItem(STORAGE_KEYS.MEAL_PRICES, JSON.stringify(mealPrices));
+    saveViewDate();
+    updateOverview();
+    showToast('外卖均价已更新', 'success');
+}
+
+function saveViewDate() {
+    localStorage.setItem(STORAGE_KEYS.VIEW_YEAR, viewYear);
+    localStorage.setItem(STORAGE_KEYS.VIEW_MONTH, viewMonth);
+}
+
+function saveDeletedMonths() {
+    localStorage.setItem(STORAGE_KEYS.DELETED_MONTHS, JSON.stringify(deletedMonths));
+}
+
+function getCurrentMonthKey() {
+    return `${viewYear}-${String(viewMonth).padStart(2, '0')}`;
+}
+
+function getCurrentWeekMenu() {
+    const monthKey = getCurrentMonthKey();
+    if (!weekMenus[monthKey]) {
+        // 如果该月份没有菜谱，复制默认菜谱或创建空菜谱
+        weekMenus[monthKey] = JSON.parse(JSON.stringify(defaultWeekMenu));
+        saveWeekMenus();
+    }
+    return weekMenus[monthKey];
+}
+
+// ========== 返回主页面 ==========
+function goBackToMain() {
+    // 尝试返回记账主页面，假设文件名为 记账旗舰版.html 或 index.html
+    const possibleNames = ['index.html', '记账旗舰版.html', '记账旗舰版 (2).html', '记账.html'];
+    
+    // 尝试通过history返回
+    if (window.history.length > 1) {
+        window.history.back();
+    } else {
+        // 尝试跳转到可能的文件名
+        window.location.href = 'index.html';
+    }
+}
+
+// ========== 月份管理功能 ==========
+function updateMonthDisplay() {
+    const monthStr = getCurrentMonthKey();
+    document.getElementById('monthPickerText').textContent = monthStr;
+    document.getElementById('weekMenuMonth').textContent = monthStr;
+    
+    // 检查该月份是否有数据
+    const hasData = weekMenus[monthStr] && Object.values(weekMenus[monthStr]).some(day => 
+        Object.values(day).some(meal => meal !== null && meal !== undefined)
+    );
+    
+    const display = document.getElementById('monthPickerDisplay');
+    if (hasData) {
+        display.classList.add('has-data');
+    } else {
+        display.classList.remove('has-data');
+    }
+    
+    saveViewDate();
+}
+
+function toggleMonthPicker() {
+    const dropdown = document.getElementById('monthPickerDropdown');
+    if (dropdown.classList.contains('show')) {
+        dropdown.classList.remove('show');
+    } else {
+        renderMonthPicker();
+        dropdown.classList.add('show');
+    }
+}
+
+function renderMonthPicker() {
+    const dropdown = document.getElementById('monthPickerDropdown');
+    dropdown.innerHTML = '';
+    
+    // 获取所有有数据的月份（只保留 YYYY-MM 格式的 key，过滤掉 monday-sunday 等内部 key）
+    const allMonths = Object.keys(weekMenus).filter(m => {
+        // 只保留 YYYY-MM 格式的月份 key
+        return /^\d{4}-\d{2}$/.test(m) && !deletedMonths.includes(m);
+    });
+    
+    // 添加当前视图月份（如果没有）
+    const currentKey = getCurrentMonthKey();
+    if (!allMonths.includes(currentKey)) {
+        allMonths.push(currentKey);
+    }
+    
+    // 排序：最新的在前面
+    const sortedMonths = allMonths.sort().reverse();
+    
+    sortedMonths.forEach(monthStr => {
+        const menu = weekMenus[monthStr] || {};
+        let mealCount = 0;
+        let totalCost = 0;
+        
+        Object.values(menu).forEach(day => {
+            Object.values(day).forEach(recipeId => {
+                if (recipeId) {
+                    mealCount++;
+                    const recipe = findRecipe(recipeId);
+                    if (recipe) totalCost += recipe.cost;
+                }
+            });
+        });
+        
+        const div = document.createElement('div');
+        div.className = 'month-option' + (monthStr === currentKey ? ' selected' : '');
+        div.innerHTML = `
+            <span class="month-label">${monthStr}</span>
+            <span class="month-amount">${mealCount > 0 ? `${mealCount}顿 ¥${totalCost.toFixed(0)}` : '无记录'}</span>
+        `;
+        div.onclick = () => {
+            const [year, month] = monthStr.split('-').map(Number);
+            viewYear = year;
+            viewMonth = month;
+            updateMonthDisplay();
+            renderWeekMenu();
+            updateOverview();
+            dropdown.classList.remove('show');
+            showToast(`已切换到 ${monthStr}`, 'success');
+        };
+        dropdown.appendChild(div);
+    });
+    
+    if (sortedMonths.length === 0) {
+        const emptyDiv = document.createElement('div');
+        emptyDiv.className = 'month-option';
+        emptyDiv.style.textAlign = 'center';
+        emptyDiv.style.color = '#999';
+        emptyDiv.innerHTML = '<span>暂无可用月份</span>';
+        dropdown.appendChild(emptyDiv);
+    }
+}
+
+function viewCurrentMonth() {
+    const now = new Date();
+    viewYear = now.getFullYear();
+    viewMonth = now.getMonth() + 1;
+    updateMonthDisplay();
+    renderWeekMenu();
+    updateOverview();
+    showToast(`已切换到当前月份 ${getCurrentMonthKey()}`, 'success');
+}
+
+function createNextMonth() {
+    viewMonth++;
+    if (viewMonth > 12) {
+        viewMonth = 1;
+        viewYear++;
+    }
+    updateMonthDisplay();
+    renderWeekMenu();
+    updateOverview();
+    showToast(`已切换到 ${getCurrentMonthKey()}`, 'success');
+}
+
+function toggleGearMenu(menuId, event) {
+    event.stopPropagation();
+    const menu = document.getElementById(menuId);
+    const isShowing = menu.classList.contains('show');
+    
+    // 关闭所有菜单
+    document.querySelectorAll('.gear-menu, .restore-menu').forEach(m => m.classList.remove('show'));
+    
+    if (!isShowing) {
+        menu.classList.add('show');
+    }
+}
+
+function showCustomMonthBox() {
+    document.getElementById('customMonthBox').classList.add('show');
+    document.getElementById('createNextMenu').classList.remove('show');
+    
+    // 设置默认值为当前年月
+    document.getElementById('customYear').value = viewYear;
+    document.getElementById('customMonth').value = viewMonth;
+}
+
+function hideCustomMonthBox() {
+    document.getElementById('customMonthBox').classList.remove('show');
+}
+
+function addCustomMonth() {
+    const year = parseInt(document.getElementById('customYear').value);
+    const month = parseInt(document.getElementById('customMonth').value);
+    
+    if (!year || !month || month < 1 || month > 12) {
+        showToast('请输入有效的年月', 'error');
+        return;
+    }
+    
+    const monthStr = `${year}-${String(month).padStart(2, '0')}`;
+    
+    // 如果该月份在删除列表中，先从回收站恢复
+    if (deletedMonths.includes(monthStr)) {
+        restoreMonthData(monthStr);
+    }
+    
+    // 清理可能存在的错误 key（如 monday-sunday）
+    const wrongKeys = Object.keys(weekMenus).filter(k => !/^\d{4}-\d{2}$/.test(k));
+    wrongKeys.forEach(k => delete weekMenus[k]);
+    
+    // 切换到该月份
+    viewYear = year;
+    viewMonth = month;
+    
+    // 如果该月份没有菜谱数据，创建默认的
+    if (!weekMenus[monthStr]) {
+        weekMenus[monthStr] = JSON.parse(JSON.stringify(defaultWeekMenu));
+        saveWeekMenus();
+    }
+    
+    hideCustomMonthBox();
+    updateMonthDisplay();
+    renderWeekMenu();
+    updateOverview();
+    showToast(`已添加并切换到 ${monthStr}`, 'success');
+}
+
+function clearPastMonths() {
+    const currentYear = new Date().getFullYear();
+    
+    if (!confirm(`确定把 ${currentYear - 1} 年及之前的菜谱移入回收站？\n\n可以在回收站中恢复或彻底删除。`)) {
+        return;
+    }
+    
+    Object.keys(weekMenus).forEach(monthStr => {
+        if (!/^\d{4}-\d{2}$/.test(monthStr)) return;
+        const year = parseInt(monthStr.split('-')[0]);
+        if (year < currentYear) putMonthToTrash(monthStr);
+    });
+    
+    saveWeekMenus();
+    saveDeletedMonths();
+    
+    // 切换到当前年
+    viewYear = currentYear;
+    viewMonth = new Date().getMonth() + 1;
+    
+    updateMonthDisplay();
+    renderWeekMenu();
+    updateOverview();
+    showToast(`已清空往年月份`, 'success');
+    document.getElementById('createNextMenu').classList.remove('show');
+}
+
+function syncToCurrentDate() {
+    const now = new Date();
+    viewYear = now.getFullYear();
+    viewMonth = now.getMonth() + 1;
+    
+    updateMonthDisplay();
+    renderWeekMenu();
+    updateOverview();
+    showToast(`已同步到当前时间 ${getCurrentMonthKey()}`, 'success');
+    document.getElementById('createNextMenu').classList.remove('show');
+}
+
+async function clearCurrentMonth() {
+    const monthStr = getCurrentMonthKey();
+    const pwd = prompt('请输入清空密码（与启动密码相同）：');
+    if (pwd === null) return;
+    let ok = false;
+    try {
+        if (window.pywebview && window.pywebview.api && window.pywebview.api.verify_password) {
+            const result = await window.pywebview.api.verify_password(pwd);
+            ok = !!(result && result.ok);
+        }
+    } catch (e) { ok = false; }
+    
+    if (ok) {
+        if (!confirm(`确定清空 ${monthStr} 的所有菜谱记录？\\n\\n注意：月份仍会保留在列表中`)) return;
+        
+        // 清空当前月份的菜谱（设置为默认空状态）
+        weekMenus[monthStr] = {
+            monday: { breakfast: null, lunch: null, dinner: null },
+            tuesday: { breakfast: null, lunch: null, dinner: null },
+            wednesday: { breakfast: null, lunch: null, dinner: null },
+            thursday: { breakfast: null, lunch: null, dinner: null },
+            friday: { breakfast: null, lunch: null, dinner: null },
+            saturday: { breakfast: null, lunch: null, dinner: null },
+            sunday: { breakfast: null, lunch: null, dinner: null }
+        };
+        saveWeekMenus();
+        renderWeekMenu();
+        updateOverview();
+        showToast(`已清空 ${monthStr} 的菜谱`, 'success');
+    } else if (pwd !== null) {
+        showToast('密码错误！', 'error');
+    }
+}
+
+function putMonthToTrash(monthStr) {
+    const menu = weekMenus[monthStr];
+    if (menu) {
+        cookbookTrash.push({
+            id: uuid(),
+            month: monthStr,
+            menu: JSON.parse(JSON.stringify(menu)),
+            deletedAt: Date.now()
+        });
+        saveCookbookTrash();
+    }
+    delete weekMenus[monthStr];
+    if (!deletedMonths.includes(monthStr)) {
+        deletedMonths.push(monthStr);
+        saveDeletedMonths();
+    }
+}
+
+function restoreMonthData(monthStr) {
+    const idx = cookbookTrash.map((t, i) => t.month === monthStr ? i : -1).filter(i => i >= 0).pop();
+    if (idx !== undefined) {
+        const entry = cookbookTrash[idx];
+        weekMenus[monthStr] = JSON.parse(JSON.stringify(entry.menu || defaultWeekMenu));
+        cookbookTrash.splice(idx, 1);
+        saveCookbookTrash();
+    } else if (!weekMenus[monthStr]) {
+        weekMenus[monthStr] = JSON.parse(JSON.stringify(defaultWeekMenu));
+    }
+    deletedMonths = deletedMonths.filter(m => m !== monthStr);
+    saveDeletedMonths();
+    saveWeekMenus();
+}
+
+function deleteCurrentMonth() {
+    const monthStr = getCurrentMonthKey();
+    if (!confirm(`确定把 ${monthStr} 的菜谱移入回收站？\n\n可以在回收站中完整恢复。`)) return;
+    
+    putMonthToTrash(monthStr);
+    saveWeekMenus();
+    
+    const remainingMonths = Object.keys(weekMenus).filter(m => /^\d{4}-\d{2}$/.test(m) && !deletedMonths.includes(m));
+    if (remainingMonths.length > 0) {
+        const sorted = remainingMonths.sort();
+        const lastMonth = sorted[sorted.length - 1];
+        const [year, month] = lastMonth.split('-').map(Number);
+        viewYear = year;
+        viewMonth = month;
+    } else {
+        const now = new Date();
+        viewYear = now.getFullYear();
+        viewMonth = now.getMonth() + 1;
+    }
+    
+    updateMonthDisplay();
+    renderWeekMenu();
+    updateOverview();
+    const dropdown = document.getElementById('monthPickerDropdown');
+    if (dropdown.classList.contains('show')) renderMonthPicker();
+    showToast('月份已移入回收站（可完整恢复）', 'success');
+}
+
+function showSingleRestoreMenu() {
+    const menu = document.getElementById('singleRestoreMenu');
+    menu.innerHTML = '';
+    const months = [...new Set([...deletedMonths, ...cookbookTrash.map(t => t.month)])].sort();
+    
+    if (months.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'restore-menu-item';
+        empty.style.color = '#999';
+        empty.textContent = '没有可恢复的月份';
+        menu.appendChild(empty);
+    } else {
+        months.forEach(monthStr => {
+            const item = document.createElement('div');
+            item.className = 'restore-menu-item';
+            item.innerHTML = `<span>${esc(monthStr)}</span> <i class="fas fa-undo"></i>`;
+            item.onclick = () => restoreSingleMonth(monthStr);
+            menu.appendChild(item);
+        });
+    }
+    
+    menu.classList.toggle('show');
+    document.getElementById('restoreMenu').classList.remove('show');
+}
+
+function restoreSingleMonth(monthStr) {
+    restoreMonthData(monthStr);
+    const [year, month] = monthStr.split('-').map(Number);
+    viewYear = year;
+    viewMonth = month;
+    updateMonthDisplay();
+    renderWeekMenu();
+    updateOverview();
+    showToast(`已恢复 ${monthStr}`, 'success');
+    document.getElementById('singleRestoreMenu').classList.remove('show');
+}
+
+function openTrashModal() {
+    const modal = document.getElementById('trashModal');
+    const list = document.getElementById('trashList');
+    list.innerHTML = '';
+    const months = [...new Set([...deletedMonths, ...cookbookTrash.map(t => t.month)])].sort().reverse();
+    
+    if (months.length === 0) {
+        list.innerHTML = '<div class="trash-empty"><i class="fas fa-trash-alt" style="font-size: 48px; margin-bottom: 12px;"></i><br>回收站为空</div>';
+    } else {
+        months.forEach(monthStr => {
+            const entry = cookbookTrash.slice().reverse().find(t => t.month === monthStr);
+            const count = entry && entry.menu ? Object.values(entry.menu).reduce((s, d) => s + Object.values(d || {}).filter(Boolean).length, 0) : 0;
+            const item = document.createElement('div');
+            item.className = 'trash-item';
+            item.innerHTML = `
+                <span>${esc(monthStr)}<br><small style="color:#999">${count} 顿菜谱</small></span>
+                <div class="trash-item-actions">
+                    <button class="trash-restore" onclick="restoreFromTrash('${esc(monthStr)}')">
+                        <i class="fas fa-undo"></i> 还原
+                    </button>
+                    <button class="trash-delete" onclick="permanentDelete('${esc(monthStr)}')">
+                        <i class="fas fa-times"></i> 彻底删除
+                    </button>
+                </div>
+            `;
+            list.appendChild(item);
+        });
+    }
+    
+    modal.classList.add('show');
+    document.getElementById('restoreMenu').classList.remove('show');
+}
+
+function closeTrashModal() {
+    document.getElementById('trashModal').classList.remove('show');
+}
+
+function restoreFromTrash(monthStr) {
+    restoreMonthData(monthStr);
+    const [year, month] = monthStr.split('-').map(Number);
+    viewYear = year;
+    viewMonth = month;
+    updateMonthDisplay();
+    renderWeekMenu();
+    updateOverview();
+    showToast(`已还原 ${monthStr}`, 'success');
+    openTrashModal();
+}
+
+function permanentDelete(monthStr) {
+    if (!confirm(`确定彻底删除 ${monthStr} 的菜谱备份？\n\n此操作不可恢复。`)) return;
+    cookbookTrash = cookbookTrash.filter(t => t.month !== monthStr);
+    saveCookbookTrash();
+    deletedMonths = deletedMonths.filter(m => m !== monthStr);
+    saveDeletedMonths();
+    showToast(`已彻底删除 ${monthStr}`, 'success');
+    openTrashModal();
+}
+
+function restoreAllMonths() {
+    const months = [...new Set([...deletedMonths, ...cookbookTrash.map(t => t.month)])];
+    if (months.length === 0) {
+        showToast('没有可恢复的月份', 'warn');
+        return;
+    }
+    if (!confirm(`确定恢复所有 ${months.length} 个已删除的月份？`)) return;
+    months.forEach(restoreMonthData);
+    updateMonthDisplay();
+    renderWeekMenu();
+    updateOverview();
+    showToast('已恢复所有月份', 'success');
+    document.getElementById('restoreMenu').classList.remove('show');
+}
+
+// ========== 标签切换 ==========
+function switchTab(tabName, el) {
+    document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    
+    if (el) el.classList.add('active');
+    document.getElementById('tab-' + tabName).classList.add('active');
+    
+    if (tabName === 'overview') {
+        updateOverview();
+        updateChart();
+    } else if (tabName === 'weekmenu') {
+        renderWeekMenu();
+    } else if (tabName === 'recipes') {
+        renderRecipeLib();
+    } else if (tabName === 'takeout') {
+        initTakeoutSettings();
+        renderTakeoutRecords();
+    }
+}
+
+// ========== 七天菜谱 ==========
+function renderWeekMenu() {
+    const tbody = document.getElementById('weekMenuBody');
+    const days = [
+        { key: 'monday', name: '周一' },
+        { key: 'tuesday', name: '周二' },
+        { key: 'wednesday', name: '周三' },
+        { key: 'thursday', name: '周四' },
+        { key: 'friday', name: '周五' },
+        { key: 'saturday', name: '周六' },
+        { key: 'sunday', name: '周日' }
+    ];
+    
+    const currentMenu = getCurrentWeekMenu();
+    let weekTotal = 0;
+    let mealCount = 0;
+    
+    tbody.innerHTML = days.map(day => {
+        const dayMenu = currentMenu[day.key] || {};
+        const breakfast = dayMenu.breakfast ? findRecipe(dayMenu.breakfast) : null;
+        const lunch = dayMenu.lunch ? findRecipe(dayMenu.lunch) : null;
+        const dinner = dayMenu.dinner ? findRecipe(dayMenu.dinner) : null;
+        
+        if (breakfast) { weekTotal += toNumber(breakfast.cost); mealCount++; }
+        if (lunch) { weekTotal += toNumber(lunch.cost); mealCount++; }
+        if (dinner) { weekTotal += toNumber(dinner.cost); mealCount++; }
+        
+        return `
+            <tr>
+                <td>
+                    <span class="day-name">
+                        <i class="fas fa-calendar-day"></i>
+                        ${day.name}
+                    </span>
+                </td>
+                <td class="meal-cell">
+                    ${breakfast ? `
+                        <div class="meal-name">${esc(breakfast.name)}</div>
+                        <div class="meal-price">¥${toNumber(breakfast.cost).toFixed(2)}</div>
+                        <div class="meal-actions">
+                            <button class="meal-btn" onclick="openSelectRecipe('${day.key}', 'breakfast')">
+                                <i class="fas fa-exchange-alt"></i> 更换
+                            </button>
+                            <button class="meal-btn" onclick="clearMeal('${day.key}', 'breakfast')">
+                                <i class="fas fa-trash"></i> 清空
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="meal-empty">未设置</div>
+                        <div class="meal-actions">
+                            <button class="meal-btn select" onclick="openSelectRecipe('${day.key}', 'breakfast')">
+                                <i class="fas fa-plus"></i> 选择
+                            </button>
+                        </div>
+                    `}
+                </td>
+                <td class="meal-cell">
+                    ${lunch ? `
+                        <div class="meal-name">${esc(lunch.name)}</div>
+                        <div class="meal-price">¥${toNumber(lunch.cost).toFixed(2)}</div>
+                        <div class="meal-actions">
+                            <button class="meal-btn" onclick="openSelectRecipe('${day.key}', 'lunch')">
+                                <i class="fas fa-exchange-alt"></i> 更换
+                            </button>
+                            <button class="meal-btn" onclick="clearMeal('${day.key}', 'lunch')">
+                                <i class="fas fa-trash"></i> 清空
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="meal-empty">未设置</div>
+                        <div class="meal-actions">
+                            <button class="meal-btn select" onclick="openSelectRecipe('${day.key}', 'lunch')">
+                                <i class="fas fa-plus"></i> 选择
+                            </button>
+                        </div>
+                    `}
+                </td>
+                <td class="meal-cell">
+                    ${dinner ? `
+                        <div class="meal-name">${esc(dinner.name)}</div>
+                        <div class="meal-price">¥${toNumber(dinner.cost).toFixed(2)}</div>
+                        <div class="meal-actions">
+                            <button class="meal-btn" onclick="openSelectRecipe('${day.key}', 'dinner')">
+                                <i class="fas fa-exchange-alt"></i> 更换
+                            </button>
+                            <button class="meal-btn" onclick="clearMeal('${day.key}', 'dinner')">
+                                <i class="fas fa-trash"></i> 清空
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="meal-empty">未设置</div>
+                        <div class="meal-actions">
+                            <button class="meal-btn select" onclick="openSelectRecipe('${day.key}', 'dinner')">
+                                <i class="fas fa-plus"></i> 选择
+                            </button>
+                        </div>
+                    `}
+                </td>
+            </tr>
+        `;
+    }).join('');
+    
+    // 更新周汇总
+    const avgMealsPerDay = mealCount / 7;
+    const monthEstCost = weekTotal / 7 * getDaysInMonth(viewYear, viewMonth);
+    const dayAvg = mealCount > 0 ? (weekTotal / mealCount).toFixed(1) : 0;
+    
+    document.getElementById('weekTotalCost').textContent = '¥' + weekTotal.toFixed(0);
+    document.getElementById('dayAvgCost').textContent = dayAvg;
+    document.getElementById('monthEstCost').textContent = monthEstCost.toFixed(0);
+}
+
+function findRecipe(recipeId) {
+    if (!recipeId) return null;
+    for (const category in recipes) {
+        const recipe = recipes[category].find(r => r.id === recipeId);
+        if (recipe) return recipe;
+    }
+    return null;
+}
+
+function clearMeal(day, meal) {
+    const currentMenu = getCurrentWeekMenu();
+    if (!currentMenu[day]) currentMenu[day] = {};
+    currentMenu[day][meal] = null;
+    saveWeekMenus();
+    renderWeekMenu();
+    updateOverview();
+    showToast('已清空', 'success');
+}
+
+// ========== 选择菜谱弹窗 ==========
+function openSelectRecipe(day, meal) {
+    currentSelectSlot = { day, meal };
+    renderRecipeSelectList('all');
+    document.getElementById('selectRecipeModal').classList.add('show');
+}
+
+function closeSelectRecipeModal() {
+    document.getElementById('selectRecipeModal').classList.remove('show');
+    currentSelectSlot = null;
+}
+
+function renderRecipeSelectList(filter) {
+    const list = document.getElementById('recipeSelectList');
+    let allRecipes = [];
+    
+    if (filter === 'all') {
+        for (const category in recipes) {
+            allRecipes = allRecipes.concat(recipes[category]);
+        }
+    } else {
+        allRecipes = recipes[filter] || [];
+    }
+    
+    if (allRecipes.length === 0) {
+        list.innerHTML = '<div class="empty-state" style="padding: 40px;"><i class="fas fa-utensils"></i><h4>暂无菜谱</h4></div>';
+        return;
+    }
+    
+    list.innerHTML = allRecipes.map(recipe => `
+        <div class="recipe-select-item" onclick="selectRecipe('${recipe.id}')">
+            <div class="icon"><i class="fas fa-utensils"></i></div>
+            <div class="info">
+                <div class="name">${esc(recipe.name)}</div>
+                <div class="meta">${getMealName(recipe.category)} · 成本¥${toNumber(recipe.cost).toFixed(2)}</div>
+            </div>
+            <div class="price">¥${toNumber(recipe.cost).toFixed(2)}</div>
+        </div>
+    `).join('');
+}
+
+function filterSelectRecipes(filter, el) {
+    document.querySelectorAll('#selectRecipeModal .filter-tab').forEach(tab => tab.classList.remove('active'));
+    if (el) el.classList.add('active');
+    renderRecipeSelectList(filter);
+}
+
+function selectRecipe(recipeId) {
+    if (!currentSelectSlot) return;
+    
+    const currentMenu = getCurrentWeekMenu();
+    if (!currentMenu[currentSelectSlot.day]) {
+        currentMenu[currentSelectSlot.day] = {};
+    }
+    currentMenu[currentSelectSlot.day][currentSelectSlot.meal] = recipeId;
+    saveWeekMenus();
+    renderWeekMenu();
+    updateOverview();
+    closeSelectRecipeModal();
+    showToast('菜谱已设置', 'success');
+}
+
+function getMealName(category) {
+    const map = { breakfast: '早餐', lunch: '午餐', dinner: '晚餐' };
+    return map[category] || category;
+}
+
+// ========== 菜谱库 ==========
+function renderRecipeLib() {
+    const list = document.getElementById('recipeLibList');
+    let allRecipes = [];
+    
+    if (currentRecipeFilter === 'all') {
+        for (const category in recipes) {
+            allRecipes = allRecipes.concat(recipes[category].map(r => ({...r, cat: category})));
+        }
+    } else {
+        allRecipes = (recipes[currentRecipeFilter] || []).map(r => ({...r, cat: currentRecipeFilter}));
+    }
+    
+    if (allRecipes.length === 0) {
+        list.innerHTML = '<div class="empty-state"><i class="fas fa-book-open"></i><h4>暂无菜谱</h4><p>点击上方添加新菜谱</p></div>';
+        return;
+    }
+    
+    list.innerHTML = allRecipes.map(recipe => `
+        <div class="recipe-lib-item">
+            <div class="icon ${recipe.category}">
+                <i class="fas fa-utensils"></i>
+            </div>
+            <div class="info">
+                <div class="name">${esc(recipe.name)}</div>
+                <div class="meta">
+                    <span class="category-tag ${recipe.category}">${getMealName(recipe.category)}</span>
+                </div>
+            </div>
+            <div class="price">¥${toNumber(recipe.cost).toFixed(2)}</div>
+            <div class="actions">
+                <button class="edit" onclick="openEditRecipe('${recipe.cat}', '${recipe.id}')">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button class="delete" onclick="deleteRecipe('${recipe.cat}', '${recipe.id}')">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function filterRecipeLib(filter, el) {
+    currentRecipeFilter = filter;
+    document.querySelectorAll('#tab-recipes .filter-tab').forEach(tab => tab.classList.remove('active'));
+    if (el) el.classList.add('active');
+    renderRecipeLib();
+}
+
+function addNewRecipe() {
+    const name = document.getElementById('newRecipeName').value.trim();
+    const cost = parseFloat(document.getElementById('newRecipeCost').value);
+    const category = document.getElementById('newRecipeCategory').value;
+    
+    if (!name) {
+        showToast('请输入菜谱名称', 'error');
+        return;
+    }
+    if (!cost || cost <= 0) {
+        showToast('请输入有效的成本价', 'error');
+        return;
+    }
+    
+    const newRecipe = {
+        id: category + '_' + Date.now(),
+        name,
+        cost,
+        category
+    };
+    
+    recipes[category].push(newRecipe);
+    saveRecipes();
+    renderRecipeLib();
+    
+    document.getElementById('newRecipeName').value = '';
+    document.getElementById('newRecipeCost').value = '';
+    
+    showToast('菜谱添加成功', 'success');
+}
+
+function openEditRecipe(category, recipeId) {
+    const recipe = recipes[category].find(r => r.id === recipeId);
+    if (!recipe) return;
+    
+    document.getElementById('editRecipeId').value = recipeId;
+    document.getElementById('editRecipeName').value = recipe.name;
+    document.getElementById('editRecipeCost').value = recipe.cost;
+    document.getElementById('editRecipeCategory').value = recipe.category;
+    
+    window.editingRecipeCategory = category;
+    document.getElementById('editRecipeModal').classList.add('show');
+}
+
+function closeEditRecipeModal() {
+    document.getElementById('editRecipeModal').classList.remove('show');
+    window.editingRecipeCategory = null;
+}
+
+function saveEditRecipe() {
+    const recipeId = document.getElementById('editRecipeId').value;
+    const name = document.getElementById('editRecipeName').value.trim();
+    const cost = parseFloat(document.getElementById('editRecipeCost').value);
+    const newCategory = document.getElementById('editRecipeCategory').value;
+    const oldCategory = window.editingRecipeCategory;
+    
+    if (!name || !cost || cost <= 0) {
+        showToast('请填写完整信息', 'error');
+        return;
+    }
+    
+    // 找到并更新菜谱
+    const index = recipes[oldCategory].findIndex(r => r.id === recipeId);
+    if (index === -1) return;
+    
+    const updatedRecipe = {
+        ...recipes[oldCategory][index],
+        name,
+        cost,
+        category: newCategory
+    };
+    
+    // 如果分类变了，移动到新分类
+    if (oldCategory !== newCategory) {
+        recipes[oldCategory].splice(index, 1);
+        recipes[newCategory].push(updatedRecipe);
+    } else {
+        recipes[oldCategory][index] = updatedRecipe;
+    }
+    
+    saveRecipes();
+    renderRecipeLib();
+    renderWeekMenu();
+    updateOverview();
+    closeEditRecipeModal();
+    showToast('菜谱修改成功', 'success');
+}
+
+function deleteRecipe(category, recipeId) {
+    if (!confirm('确定删除这个菜谱吗？')) return;
+    recipes[category] = recipes[category].filter(r => r.id !== recipeId);
+    Object.keys(weekMenus).forEach(month => {
+        const menu = weekMenus[month];
+        if (!menu || typeof menu !== 'object') return;
+        Object.keys(menu).forEach(day => {
+            if (menu[day] && typeof menu[day] === 'object') {
+                Object.keys(menu[day]).forEach(meal => {
+                    if (menu[day][meal] === recipeId) menu[day][meal] = null;
+                });
+            }
+        });
+    });
+    saveRecipes();
+    saveWeekMenus();
+    renderRecipeLib();
+    renderWeekMenu();
+    updateOverview();
+    showToast('菜谱已删除，相关周菜单已清空', 'success');
+}
+
+// ========== 外卖设置 ==========
+function initTakeoutSettings() {
+    // 确保 mealPrices 有有效值
+    if (!mealPrices || typeof mealPrices !== 'object') {
+        mealPrices = { ...defaultMealPrices };
+    }
+    // 确保每个价格都是有效数字
+    mealPrices.breakfast = parseFloat(mealPrices.breakfast) || defaultMealPrices.breakfast;
+    mealPrices.lunch = parseFloat(mealPrices.lunch) || defaultMealPrices.lunch;
+    mealPrices.dinner = parseFloat(mealPrices.dinner) || defaultMealPrices.dinner;
+    mealPrices.supper = parseFloat(mealPrices.supper) || defaultMealPrices.supper;
+
+    // 加载外卖均价
+    document.getElementById('priceBreakfast').value = mealPrices.breakfast;
+    document.getElementById('priceLunch').value = mealPrices.lunch;
+    document.getElementById('priceDinner').value = mealPrices.dinner;
+    document.getElementById('priceSupper').value = mealPrices.supper;
+    
+    // 加载分类列表 - 从主账单的分类存储中读取
+    const select = document.getElementById('takeoutCategorySelect');
+    const categories = getMainCategories();  // 修复：从分类存储读取
+    const savedCategory = localStorage.getItem(STORAGE_KEYS.TAKEOUT_CATEGORY);
+    
+    select.innerHTML = '<option value="">-- 选择分类 --</option>' + 
+        categories.map(c => `<option value="${esc(c)}" ${c === savedCategory ? 'selected' : ''}>${esc(c)}</option>`).join('');
+}
+
+// 修复：从主账本的分类存储中读取，而不是从记录中提取
+function getMainCategories() {
+    // 直接从记账旗舰版的分类存储中读取
+    const savedCategories = localStorage.getItem(LEDGER_KEYS.CATEGORIES);
+    if (savedCategories) {
+        try {
+            const categories = JSON.parse(savedCategories);
+            if (Array.isArray(categories) && categories.length > 0) {
+                return categories;
+            }
+        } catch (e) {
+            console.error('解析分类失败:', e);
+        }
+    }
+    
+    // 如果没有存储的分类，返回默认分类
+    return ['餐饮', '交通', '购物', '工资', '理财', '其他'];
+}
+
+function saveTakeoutCategory() {
+    const category = document.getElementById('takeoutCategorySelect').value;
+    localStorage.setItem(STORAGE_KEYS.TAKEOUT_CATEGORY, category);
+    renderTakeoutRecords();
+    updateOverview();
+    showToast('外卖分类已设置', 'success');
+}
+
+function getTakeoutRecords() {
+    const takeoutCategory = localStorage.getItem(STORAGE_KEYS.TAKEOUT_CATEGORY);
+    if (!takeoutCategory) return [];
+    
+    const ledgers = window.readLedgers ? window.readLedgers() : JSON.parse(localStorage.getItem(LEDGER_KEYS.LEDGERS) || '{"总账单":[]}');
+    const currentLedger = localStorage.getItem(LEDGER_KEYS.CURRENT_LEDGER) || '总账单';
+    const records = ledgers[currentLedger] || [];
+    
+    const currentMonth = getCurrentMonthKey();
+    
+    return records.filter(r => {
+        return r.category === takeoutCategory && 
+               r.type === '支出' &&
+               r.date && r.date.startsWith(currentMonth);
+    }).sort((a, b) => new Date(b.date) - new Date(a.date));
+}
+
+function renderTakeoutRecords() {
+    const records = getTakeoutRecords();
+    const list = document.getElementById('takeoutRecordList');
+    
+    // 统计各时段
+    let breakfastCount = 0, lunchCount = 0, dinnerCount = 0, supperCount = 0;
+    
+    records.forEach(r => {
+        const note = (r.description || '').toLowerCase();
+        const hour = r.date ? new Date(r.date).getHours() : 12;
+        
+        if (note.includes('早') || (hour >= 5 && hour < 10)) breakfastCount++;
+        else if (note.includes('午') || note.includes('中') || (hour >= 10 && hour < 15)) lunchCount++;
+        else if (note.includes('晚') || (hour >= 15 && hour < 21)) dinnerCount++;
+        else if (note.includes('宵') || (hour >= 21 || hour < 5)) supperCount++;
+        else lunchCount++;
+    });
+    
+    document.getElementById('takeoutCount').textContent = records.length;
+    document.getElementById('takeoutBreakfast').textContent = breakfastCount;
+    document.getElementById('takeoutLunch').textContent = lunchCount;
+    document.getElementById('takeoutDinner').textContent = dinnerCount;
+    
+    if (records.length === 0) {
+        list.innerHTML = `
+            <div class="empty-state" style="padding: 40px;">
+                <i class="fas fa-motorcycle"></i>
+                <h4>暂无外卖记录</h4>
+                <p>在主账单中添加外卖支出即可自动同步</p>
+            </div>
+        `;
+        return;
+    }
+    
+    list.innerHTML = records.map(r => {
+        const note = (r.description || '').toLowerCase();
+        const hour = r.date ? new Date(r.date).getHours() : 12;
+        let type = 'lunch';
+        
+        if (note.includes('早') || (hour >= 5 && hour < 10)) type = 'breakfast';
+        else if (note.includes('午') || note.includes('中') || (hour >= 10 && hour < 15)) type = 'lunch';
+        else if (note.includes('晚') || (hour >= 15 && hour < 21)) type = 'dinner';
+        else if (note.includes('宵') || (hour >= 21 || hour < 5)) type = 'supper';
+        
+        const typeNames = { breakfast: '早餐', lunch: '午餐', dinner: '晚餐', supper: '夜宵' };
+        const typeIcons = { breakfast: 'coffee', lunch: 'sun', dinner: 'moon', supper: 'star' };
+        
+        return `
+            <div class="takeout-record-item">
+                <div class="icon ${type}">
+                    <i class="fas fa-${typeIcons[type]}"></i>
+                </div>
+                <div class="info">
+                    <div class="name">${esc(r.description || '外卖')}</div>
+                    <div class="meta">${r.date} · ${typeNames[type]}</div>
+                </div>
+                <div class="amount">-¥${toNumber(r.amount).toFixed(2)}</div>
+            </div>
+        `;
+    }).join('');
+}
+
+// ========== 总览统计 ==========
+function updateOverview() {
+    const currentMonth = getCurrentMonthKey();
+
+    // 计算本月做饭支出（按七天菜谱循环计算）
+    const weekTotal = calculateWeekTotal();
+    const weekMealCount = calculateWeekMealCount();
+    const daysInMonth = getDaysInMonth(viewYear, viewMonth);
+
+    // 平均每天做饭成本 = 周成本 / 7天
+    const dailyCookCost = weekTotal / 7;
+    const monthCookCost = dailyCookCost * daysInMonth;
+
+    // 从主账单获取外卖支出
+    const takeoutRecords = getTakeoutRecords();
+    const actualTakeoutCost = takeoutRecords.reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
+
+    // 计算外卖顿数（用于省钱对比）
+    let takeoutMeals = { breakfast: 0, lunch: 0, dinner: 0, supper: 0 };
+    takeoutRecords.forEach(r => {
+        const note = (r.description || '').toLowerCase();
+        const hour = r.date ? new Date(r.date).getHours() : 12;
+
+        if (note.includes('早') || (hour >= 5 && hour < 10)) takeoutMeals.breakfast++;
+        else if (note.includes('午') || note.includes('中') || (hour >= 10 && hour < 15)) takeoutMeals.lunch++;
+        else if (note.includes('晚') || (hour >= 15 && hour < 21)) takeoutMeals.dinner++;
+        else if (note.includes('宵') || (hour >= 21 || hour < 5)) takeoutMeals.supper++;
+        else takeoutMeals.lunch++;
+    });
+
+    // 计算如果全是外卖会花多少
+    const avgMealsPerDay = weekMealCount / 7;
+    const monthTotalMeals = avgMealsPerDay * daysInMonth;
+
+    // 如果全外卖 = 每顿按均价算（确保 mealPrices 有有效值）
+    const breakfastPrice = parseFloat(mealPrices.breakfast) || 10;
+    const lunchPrice = parseFloat(mealPrices.lunch) || 25;
+    const dinnerPrice = parseFloat(mealPrices.dinner) || 30;
+    const avgMealPrice = (breakfastPrice + lunchPrice + dinnerPrice) / 3;
+    const allTakeoutCost = avgMealPrice * monthTotalMeals;
+
+    // 实际外卖成本
+    const estimatedTakeoutCost = actualTakeoutCost;
+
+    // 全部自己做饭能省多少
+    const saveAllCook = Math.max(0, allTakeoutCost - monthCookCost);
+
+    // 当前混合模式省下
+    const actualTotalCost = monthCookCost + estimatedTakeoutCost;
+    const saveMixed = Math.max(0, allTakeoutCost - actualTotalCost);
+
+    // 自己做饭的顿数
+    const totalMeals = Math.floor(monthTotalMeals) || 0;
+    const totalTakeoutMeals = (takeoutMeals.breakfast + takeoutMeals.lunch + takeoutMeals.dinner + takeoutMeals.supper) || 0;
+    const cookMeals = Math.max(0, totalMeals - totalTakeoutMeals);
+
+    // 更新统计卡片 - 使用安全的数值格式化
+    document.getElementById('statCookCost').textContent = '¥' + (isFinite(monthCookCost) ? monthCookCost.toFixed(0) : '0');
+    document.getElementById('statTakeoutCost').textContent = '¥' + (isFinite(actualTakeoutCost) ? actualTakeoutCost.toFixed(0) : '0');
+    document.getElementById('statTotalCost').textContent = '¥' + (isFinite(monthCookCost + actualTakeoutCost) ? (monthCookCost + actualTakeoutCost).toFixed(0) : '0');
+    document.getElementById('statSaved').textContent = '¥' + (isFinite(saveMixed) ? saveMixed.toFixed(0) : '0');
+
+    // 更新省钱对比
+    document.getElementById('saveAllCook').textContent = '¥' + (isFinite(saveAllCook) ? saveAllCook.toFixed(0) : '0');
+    document.getElementById('costAllTakeout').textContent = '¥' + (isFinite(allTakeoutCost) ? allTakeoutCost.toFixed(0) : '0');
+    document.getElementById('saveMixed').textContent = '¥' + (isFinite(saveMixed) ? saveMixed.toFixed(0) : '0');
+    document.getElementById('cookMeals').textContent = cookMeals;
+}
+function calculateWeekTotal() {
+    const currentMenu = getCurrentWeekMenu();
+    let total = 0;
+    for (const day in currentMenu) {
+        for (const meal in currentMenu[day]) {
+            const recipeId = currentMenu[day][meal];
+            if (recipeId) {
+                const recipe = findRecipe(recipeId);
+                if (recipe) total += toNumber(recipe.cost);
+            }
+        }
+    }
+    return total;
+}
+
+function calculateWeekMealCount() {
+    const currentMenu = getCurrentWeekMenu();
+    let count = 0;
+    for (const day in currentMenu) {
+        for (const meal in currentMenu[day]) {
+            if (currentMenu[day][meal]) count++;
+        }
+    }
+    return count;
+}
+
+// ========== 图表 ==========
+function initChart() {
+    if (typeof Chart === 'undefined') { console.warn('Chart.js 未加载'); return; }
+    const ctx = document.getElementById('trendChart').getContext('2d');
+    trendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['1日', '5日', '10日', '15日', '20日', '25日', '30日'],
+            datasets: [
+                {
+                    label: '做饭支出',
+                    data: [0, 0, 0, 0, 0, 0, 0],
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                },
+                {
+                    label: '外卖支出',
+                    data: [0, 0, 0, 0, 0, 0, 0],
+                    borderColor: '#f97316',
+                    backgroundColor: 'rgba(249, 115, 22, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '¥' + value;
+                        }
+                    }
+                }
+            }
+        }
+    });
+    
+    updateChart();
+}
+
+function updateChart() {
+    if (!trendChart) return;
+    const weekTotal = calculateWeekTotal();
+    const dailyCookCost = weekTotal / 7;
+    
+    const takeoutRecords = getTakeoutRecords();
+    const actualTakeoutCost = takeoutRecords.reduce((sum, r) => sum + toNumber(r.amount), 0);
+    const dailyTakeoutCost = actualTakeoutCost / getDaysInMonth(viewYear, viewMonth);
+    
+    // 模拟每日累计支出
+    const cookData = [];
+    const takeoutData = [];
+    
+    const chartDays = getDaysInMonth(viewYear, viewMonth);
+    for (let i = 1; i <= chartDays; i += 5) {
+        cookData.push((dailyCookCost * i).toFixed(0));
+        takeoutData.push((dailyTakeoutCost * i).toFixed(0));
+    }
+    
+    trendChart.data.datasets[0].data = cookData;
+    trendChart.data.datasets[1].data = takeoutData;
+    trendChart.update();
+}
+
+// ========== 工具函数 ==========
+function showToast(message, type = 'success') {
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.remove();
+    }, 3000);
+}
+
+// ========== 初始化 ==========
+document.addEventListener('DOMContentLoaded', init);
+
+// 监听主账单数据变化
+window.addEventListener('storage', function(e) {
+    if (e.key === LEDGER_KEYS.LEDGERS || e.key === LEDGER_KEYS.CATEGORIES) {
+        initTakeoutSettings();
+        renderTakeoutRecords();
+        updateOverview();
+        updateChart();
+    }
+});
+</script>
+</body>
+</html>
